@@ -151,7 +151,9 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
                               <i className="flaticon-save"></i> Available
                             </span>
                             <div className="d-flex align-items-center justify-content-between">
-                              <span
+                              {isAuthorizedCookie && userRole === Roles.Manager
+                              ?(
+                                <span
                                 className="addTo-favourites-container ms-1"
                                 onClick={() => toggleFavorite(vendor.vendorId)}
                                 style={{ position: 'relative' }}
@@ -163,6 +165,10 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
                                 />
                                 <span className="tooltip">Add To Favourites</span>
                               </span>
+                              ):
+                              (<span></span>)
+                              }
+                             
 
                               <span
                                 className="chat-container ms-5 "
