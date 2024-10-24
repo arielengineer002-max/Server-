@@ -10,23 +10,23 @@ import toast from "react-hot-toast";
 import Cookies from 'js-cookie'
 
 const DashboardNavbar = ({ isAuthorized, isValidRole }) => {
-  const { displaySideMenu, toggleSideMenu, displayAuthModal, toggleAuthModal, toggleProfileNavigation, toggleIsAuthorized, setUserRole } = useContext(Tap4VendorContext);
-  
+  const { displaySideMenu, toggleSideMenu, displayAuthModal, toggleAuthModal, toggleProfileNavigation, toggleIsAuthorized, setUserRole, updateCallBackUrl } = useContext(Tap4VendorContext);
+
   const router = useRouter();
   const [currentPath, setCurrentPath] = useState(router.asPath);
   const [display, setDisplay] = useState(false);
   const { token } = parseCookies();
   const [listingsData, setListingsData] = useState([]);
-  const [loading, setLoading] = useState(true); 
+  const [loading, setLoading] = useState(true);
 
- 
+
 
   useEffect(() => {
     setCurrentPath(router.pathname);
     console.log("Current Path:", router.asPath);
-    
+
     if (loading) {
-      setLoading(false); 
+      setLoading(false);
       return;
     }
 
@@ -45,29 +45,28 @@ const DashboardNavbar = ({ isAuthorized, isValidRole }) => {
     } // Debugging log
   }, [router.pathname, isAuthorized, isValidRole, loading]);
 
-  const logOutStatically = () =>{
-  
+  const logOutStatically = () => {
+
     toggleProfileNavigation();
- Cookies.set('userRole', '', {expires: 7})
-  if(displayAuthModal){
-    toggleAuthModal();
-  }
-  setUserRole("")
-  if(isAuthorized)
-  {
-    toggleIsAuthorized();
+    Cookies.set('userRole', '', { expires: 7 })
+    if (displayAuthModal) {
+      toggleAuthModal();
+    }
+    setUserRole("")
+    if (isAuthorized) {
+      toggleIsAuthorized();
 
-  }
- 
+    }
+    updateCallBackUrl("");
 
-router.push("/")
-}
+    router.push("/")
+  }
 
   const activeList = listingsData.filter((list) => list.status === "active");
   const pendingList = listingsData.filter((list) => list.status === "pending");
 
   const isActive = (href) => {
-   return ""
+    return ""
   };
 
   return (
@@ -92,7 +91,7 @@ router.push("/")
               <span className="icon">
                 <i className="bx bx-home-circle"></i>
               </span>
-              <span className={`menu-title ${currentPath === "/dashboard/vendorDashboard/" ? 'active-link' : ''}`}>Dashboard</span>
+              <span className={`menu-title ${currentPath === "/dashboard/vendorDashboard" ? 'active-link' : ''}`}>Dashboard</span>
             </Link>
           </li>
 

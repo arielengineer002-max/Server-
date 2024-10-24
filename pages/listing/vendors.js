@@ -14,7 +14,7 @@ const VerticalListingsLeftSidebar = () => {
   const [filterCriteria, setFilterCriteria] = useState({
     title: "",
     location: "",
-    category: "All Categories",
+    category: "Select Category",
     vendorTypes: []
   });
 

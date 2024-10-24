@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from "react";
+import React, { useState, useContext, useEffect, useRef } from "react";
 import Link from "next/link";
 import Sidebar from "./Sidebar";
 import { vendors } from "../../utils/commonData";
@@ -7,10 +7,16 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Tap4VendorContext } from "../../contexts";
 import ChatModal from "../Common/ChatModal";
 import toast from "react-hot-toast";
+import { Roles } from "../../utils/allowedRoles";
+
 
 
 const VendorsListing = ({ filterCriteria, onFilterChange }) => {
-  const { title = '', location = '', category = 'All Categories', vendorTypes = [] } = filterCriteria || {};
+
+  //Ref object to store the reference of vendor
+  const vendorRefs = useRef({});
+
+  const { title = '', location = '', category = 'Select Category', vendorTypes = [] } = filterCriteria || {};
   const [sortOption, setSortOption] = useState('Default');
   const [favoriteVendors, setFavoriteVendors] = useState({});
 
@@ -18,7 +24,7 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
     return vendors.filter((vendor) => {
       const matchesTitle = title ? vendor.businessName.toLowerCase().startsWith(title.toLowerCase()) : true;
       const matchesLocation = location ? vendor.city.toLowerCase().startsWith(location.toLowerCase()) || vendor.country.toLowerCase().startsWith(location.toLowerCase()) || vendor.postalCode.startsWith(location.toLowerCase()) : true;
-      const matchesCategory = category && category !== "All Categories"
+      const matchesCategory = category && category !== "Select Category"
         ? vendor.categories.map(cat => cat.toLowerCase()).includes(category.toLowerCase())
         : true;
       const matchesVendorType = vendorTypes.length > 0 ? vendorTypes.includes(vendor.vendorType) : true;
@@ -37,19 +43,19 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
     return vendorsToSort;
   };
 
-  const { isChatOpen, setIsChatOpen, openChat, showProfileNavigation, toggleProfileNavigation } = useContext(Tap4VendorContext);
+  const { isChatOpen, setIsChatOpen, openChat, isAuthorizedCookie, closeChat, userRole, selectedVendorId, setSelectedVendorId, updateCallBackUrl } = useContext(Tap4VendorContext);
 
   const toggleFavorite = (vendorId) => {
     setFavoriteVendors((prev) => {
       const isFavorite = prev[vendorId];
-  
-     
+
+
       if (!isFavorite) {
         toast.success("Added to favorites");
       } else {
-        toast.error("Removed from favorites"); 
+        toast.error("Removed from favorites");
       }
-  
+
       return {
         ...prev,
         [vendorId]: !isFavorite,
@@ -59,13 +65,36 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
 
   const displayedVendors = sortedVendors();
 
-  const handleChatOpen = () => {
+  const handleChatOpen = (vendorId) => {
+    setSelectedVendorId(vendorId);
     openChat();
   }
 
   useEffect(() => {
-   setIsChatOpen(false);
-}, []); 
+    updateCallBackUrl("");
+  }, [])
+
+  useEffect(() => {
+
+    if (!isAuthorizedCookie || userRole !== Roles.Manager) {
+      // setSelectedVendorId(null);
+      closeChat();
+    }
+  }, [isAuthorizedCookie, userRole]);
+
+  useEffect(() => {
+
+  console.log('selectedVendorId', selectedVendorId)
+
+    // Scrolling to the respective vendor card when selectedVendorId changes
+    if (selectedVendorId) {
+      const vendorCard = vendorRefs.current[selectedVendorId];
+      if (vendorCard) {
+        vendorCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      setSelectedVendorId(null)
+    }
+  }, []);
 
 
   return (
@@ -106,7 +135,7 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
 
               <div className="row">
                 {displayedVendors.map((vendor) => (
-                  <div className="col-lg-4 col-md-4" key={vendor.vendorId}>
+                  <div className="col-lg-4 col-md-4" key={vendor.vendorId} ref={el => vendorRefs.current[vendor.vendorId] = el}>
                     <div className="single-listings-item list-single-display">
                       <div className="row m-0">
                         <div className="col-lg-12 p-0">
@@ -137,7 +166,7 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
 
                               <span
                                 className="chat-container ms-5 "
-                                onClick={handleChatOpen}
+                                onClick={() => handleChatOpen(vendor.vendorId)}
                                 style={{ position: 'relative' }}
                               >
                                 <FontAwesomeIcon

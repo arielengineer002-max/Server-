@@ -5,25 +5,30 @@ import { withAuth } from "../Hoc/Auth";
 import { Roles } from "../../utils/allowedRoles";
 import { useRouter } from "next/router";
 import toast from "react-hot-toast";
+import { AppRoutes } from "../../utils/appRoutes";
 
 
 const ChatModal = ({isAuthorized, isValidRole}) => {
   const router = useRouter();
-  const {closeChat, displayAuthModal, toggleAuthModal} = useContext(Tap4VendorContext);
+  const {closeChat, displayAuthModal, toggleAuthModal, updateCallBackUrl} = useContext(Tap4VendorContext);
+
+ 
   useEffect(() => {
     if (!isAuthorized  && !isValidRole) {
       toast.error("Please login to continue.");
       if (!displayAuthModal) {
         toggleAuthModal();
       }
-      router.push("/");
+      updateCallBackUrl(AppRoutes.vendorsListing);
+      router.push("/")
     }
     else if(isAuthorized  && !isValidRole){
       toast.error("Please login or register as a market manager.");
       if (!displayAuthModal) {
         toggleAuthModal();
       }
-      router.push("/");
+      updateCallBackUrl(AppRoutes.vendorsListing);
+      router.push("/")
     }
   }, [isAuthorized]);
 

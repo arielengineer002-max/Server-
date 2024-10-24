@@ -15,14 +15,9 @@ const Tap4VendorProvider = ({ children }) => {
   const [showProfileNavigation, setShowProfileNavigation] = useState(false);
   const [isAuthorized, setIsAuthorized] = useState(false); 
   const [userRole, setUserRole] = useState("");
+  const [callBackUrl, setCallBackUrl] = useState("");
+  const [selectedVendorId, setSelectedVendorId] = useState(null);
 
-  // useEffect(() => {
-  //   if (isAuthorized) {
-  //     Cookies.set('isAuthorized', 'false');
-  //   } else {
-  //     Cookies.remove('isAuthorized');
-  //   }
-  // }, [isAuthorized]);
 
   const resetUserRole = () => {
     Cookies.set('userRole', '', {expires: 7})
@@ -69,7 +64,6 @@ const Tap4VendorProvider = ({ children }) => {
      
       Cookies.set('isAuthorized', 'true', { expires: 7 });
     }
-  
   }
 
   const closeChat = () => {
@@ -85,6 +79,10 @@ const Tap4VendorProvider = ({ children }) => {
     console.log('AuthModal toggled', displayAuthModal)
     setDisplayAuthModal(!displayAuthModal);
   };
+
+  const updateCallBackUrl = (url) => {
+    setCallBackUrl(url);
+  }
 
   const showProfileNavigationCookie =  Cookies.get('showProfileNavigationCookie') === 'true';
 
@@ -121,7 +119,11 @@ const Tap4VendorProvider = ({ children }) => {
         isAuthorizedCookie,
         showProfileNavigationCookie,
         resetUserRole,
-        setDisplayAuthModal 
+        setDisplayAuthModal,
+        callBackUrl,
+        updateCallBackUrl,
+        selectedVendorId,
+        setSelectedVendorId
       }}
     >
       {children}

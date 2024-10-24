@@ -13,15 +13,14 @@ import AuthModal from "../Authentication/AuthModal";
 import MiniAuth from "../Authentication/MiniAuth";
 import { Roles } from "../../utils/allowedRoles";
 
-const Navbar = ({  }) => {
-  const { 
-    toggleAuthModal, 
+const Navbar = ({ }) => {
+  const {
+    toggleAuthModal,
     displayAuthModal,
-    setDisplayAuthModal,
     isAuthorizedCookie,
     showProfileNavigationCookie,
     toggleIsAuthorized,
-    resetUserRole,
+    updateCallBackUrl,
     setUserRole,
     userRole,
     toggleProfileNavigation
@@ -39,19 +38,6 @@ const Navbar = ({  }) => {
     // This effect runs on mount and updates the state once
     setShowProfileNavigation(showProfileNavigationCookie);
   }, [showProfileNavigationCookie]);
-
-  const tically = () => {
-    toggleProfileNavigation();
-    resetUserRole();
-    // if (displayAuthModal) {
-    //   toggleAuthModal();
-    // }
-    setUserRole("");
-    if (isAuthorized) {
-      toggleIsAuthorized();
-    }
-    router.push("/");
-  };
 
   // Sticky menu
   useEffect(() => {
@@ -93,27 +79,24 @@ const Navbar = ({  }) => {
     setCurrentPath(router.asPath);
   }, [router]);
 
-  useEffect(() => {
-  setDisplayAuthModal(false);
-  }, []);
 
-  const logOutStatically = () =>{
-  
+
+  const logOutStatically = () => {
+
     toggleProfileNavigation();
- Cookies.set('userRole', '', {expires: 7})
-  if(displayAuthModal){
-    toggleAuthModal();
-  }
-  setUserRole("")
-  if(isAuthorized)
-  {
-    toggleIsAuthorized();
+    Cookies.set('userRole', '', { expires: 7 })
+    if (displayAuthModal) {
+      toggleAuthModal();
+    }
+    setUserRole("")
+    if (isAuthorized) {
+      toggleIsAuthorized();
 
-  }
- 
+    }
+    updateCallBackUrl("");
 
-router.push("/")
-}
+    router.push("/")
+  }
 
   return (
     <>
@@ -181,20 +164,20 @@ router.push("/")
                           <div className="dropdown-body">
                             <ul className="profile-nav p-0 pt-3">
                               <li className="nav-item">
-                                {userRole === Roles.Manager ? 
-                                (
-                                <Link href="/marketingManagerDashboard/favorites" className="nav-link">
-                                  <i className="bx bx-user"></i>
-                                  <span>Dashboard</span>
-                                </Link>
-                                ):
-                                (
-                                  <Link href="/dashboard/profile" className="nav-link">
-                                  <i className="bx bx-user"></i>
-                                  <span>Dashboard</span>
-                                </Link>
-                                )}
-                                
+                                {userRole === Roles.Manager ?
+                                  (
+                                    <Link href="/marketingManagerDashboard/favorites" className="nav-link">
+                                      <i className="bx bx-user"></i>
+                                      <span>Dashboard</span>
+                                    </Link>
+                                  ) :
+                                  (
+                                    <Link href="/dashboard/profile" className="nav-link">
+                                      <i className="bx bx-user"></i>
+                                      <span>Dashboard</span>
+                                    </Link>
+                                  )}
+
                               </li>
                             </ul>
                           </div>

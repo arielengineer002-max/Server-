@@ -15,7 +15,7 @@ const NavbarThree = () => {
     setCurrentPath(router.asPath);
   }, [router]);
 
-  const { toggleSideMenu, toggleProfileNavigation, displayAuthModal, toggleAuthModal, setUserRole, isAuthorized, toggleIsAuthorized } = useContext(Tap4VendorContext);
+  const { toggleSideMenu, toggleProfileNavigation, displayAuthModal, toggleAuthModal, setUserRole, isAuthorized, toggleIsAuthorized, updateCallBackUrl } = useContext(Tap4VendorContext);
   const [showMenu, setshowMenu] = useState(false);
   const [displayMiniAuth, setDisplayMiniAuth] = useState(false);
   const [displayDropdownProfile, setDisplayDropdownProfile] = useState(false);
@@ -31,23 +31,22 @@ const NavbarThree = () => {
   const toggleDropdownProfile = () => {
     setDisplayDropdownProfile(!displayDropdownProfile);
   };
- const logOutStatically = () =>{
-  
+  const logOutStatically = () => {
+
     toggleProfileNavigation();
- Cookies.set('userRole', '', {expires: 7})
-  if(displayAuthModal){
-    toggleAuthModal();
-  }
-  setUserRole("")
-  if(isAuthorized)
-  {
-    toggleIsAuthorized();
+    Cookies.set('userRole', '', { expires: 7 })
+    if (displayAuthModal) {
+      toggleAuthModal();
+    }
+    setUserRole("")
+    if (isAuthorized) {
+      toggleIsAuthorized();
 
-  }
- 
+    }
+    updateCallBackUrl("")
 
-router.push("/")
-}
+    router.push("/")
+  }
   return (
     <>
       <div className="navbar-area">
@@ -75,107 +74,107 @@ router.push("/")
         </div>
 
         <div className={showMenu ? "miran-nav show" : "miran-nav"}>
-        <nav className="navbar navbar-expand-md navbar-light">
-    <div className="collapse navbar-collapse mean-menu">
-        <ul className="navbar-nav">
-            <li className="nav-item">
-                <Link
+          <nav className="navbar navbar-expand-md navbar-light">
+            <div className="collapse navbar-collapse mean-menu">
+              <ul className="navbar-nav">
+                <li className="nav-item">
+                  <Link
                     href="/"
                     className={`nav-link ${currentPath === "/" && "active"}`}
-                >
+                  >
                     Home
-                </Link>
-            </li>
-            <li className="nav-item">
-                <Link
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link
                     href="/listing/vendors"
                     className={`nav-link ${currentPath.startsWith("/listing/vendors") && "active"}`}
-                >
+                  >
                     All Vendors
-                </Link>
-            </li>
-            <li className="nav-item">
-                <Link
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link
                     href="/about/"
                     className={`nav-link ${currentPath === "/about/" && "active"}`}
-                >
+                  >
                     About Us
-                </Link>
-            </li>
-            <li className="nav-item">
-                <Link
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link
                     href="/contact/"
                     className={`nav-link ${currentPath === "/contact/" && "active"}`}
-                >
+                  >
                     Contact
-                </Link>
-            </li>
-            <li className="nav-item">
-                <Link
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link
                     href="/blogs/" // Correct path for Blogs
                     className={`nav-link ${currentPath === "/blogs/" && "active"}`}
-                >
+                  >
                     Blogs
-                </Link>
-            </li>
-        </ul>
+                  </Link>
+                </li>
+              </ul>
 
-        <div className="others-option d-flex align-items-center">
-            <div className="option-item">
-                <div className="dropdown profile-nav-item menu-profile-one">
+              <div className="others-option d-flex align-items-center">
+                <div className="option-item">
+                  <div className="dropdown profile-nav-item menu-profile-one">
                     <Link
-                        href="#"
-                        className="dropdown-toggle"
-                        role="button"
-                        data-toggle="dropdown"
-                        aria-haspopup="true"
-                        aria-expanded={displayDropdownProfile} // Correct state
+                      href="#"
+                      className="dropdown-toggle"
+                      role="button"
+                      data-toggle="dropdown"
+                      aria-haspopup="true"
+                      aria-expanded={displayDropdownProfile} // Correct state
                     >
-                        <div className="menu-profile" onClick={toggleDropdownProfile}>
-                            <img
-                                src="/images/user1.jpg"
-                                className="rounded-circle"
-                                alt="image"
-                            />
-                            <span className="name">My Account</span>
-                            <span className="chevron-icon">&#x25B2;</span>
-                        </div>
+                      <div className="menu-profile" onClick={toggleDropdownProfile}>
+                        <img
+                          src="/images/user1.jpg"
+                          className="rounded-circle"
+                          alt="image"
+                        />
+                        <span className="name">My Account</span>
+                        <span className="chevron-icon">&#x25B2;</span>
+                      </div>
                     </Link>
 
                     <div
-                        className={displayDropdownProfile ? "dropdown-menu show" : "dropdown-menu"}
+                      className={displayDropdownProfile ? "dropdown-menu show" : "dropdown-menu"}
                     >
-                        <div className="dropdown-header d-flex flex-column align-items-center">
-                            {/* Optional Profile Image Here */}
-                        </div>
+                      <div className="dropdown-header d-flex flex-column align-items-center">
+                        {/* Optional Profile Image Here */}
+                      </div>
 
-                        <div className="dropdown-body">
-                            <ul className="profile-nav p-0 pt-3">
-                                {/* <li className="nav-item">
+                      <div className="dropdown-body">
+                        <ul className="profile-nav p-0 pt-3">
+                          {/* <li className="nav-item">
                                     <Link href="/marketingManagerDashboard/favorites" className="nav-link">
                                         <i className="bx bx-user"></i>{" "}
                                         <span>Dashboard</span>
                                     </Link>
                                 </li> */}
-                            </ul>
-                        </div>
+                        </ul>
+                      </div>
 
-                        <div className="dropdown-body">
-                            <ul className="profile-nav p-0 pt-3">
-                                <li className="nav-item">
-                                    <a onClick={logOutStatically} className="nav-link">
-                                        <i className="bx bx-log-out"></i>{" "}
-                                        <span>Logout</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
+                      <div className="dropdown-body">
+                        <ul className="profile-nav p-0 pt-3">
+                          <li className="nav-item">
+                            <a onClick={logOutStatically} className="nav-link">
+                              <i className="bx bx-log-out"></i>{" "}
+                              <span>Logout</span>
+                            </a>
+                          </li>
+                        </ul>
+                      </div>
                     </div>
+                  </div>
                 </div>
+              </div>
             </div>
-        </div>
-    </div>
-</nav>
+          </nav>
 
         </div>
 

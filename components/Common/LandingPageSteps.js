@@ -3,9 +3,14 @@ import { Tap4VendorContext } from "../../contexts";
 import Link from "next/link";
 
 const LandingPageSteps = () => {
-    const { toggleAuthModal, toggleRegistrationPopup } = useContext(Tap4VendorContext);
+    const { toggleAuthModal, toggleRegistrationPopup, updateCallBackUrl } = useContext(Tap4VendorContext);
     
     const [activeTab, setActiveTab] = useState("vendors");
+
+    const openLoginDialogue = () => {
+        updateCallBackUrl("");
+        toggleAuthModal();
+    }
 
     const content = (
         <>
@@ -96,7 +101,7 @@ const LandingPageSteps = () => {
                                 <p className="description">
                                     Login to access features according to your role.
                                 </p>
-                                <a href="#" onClick={toggleAuthModal} className="default-btn">
+                                <a href="#" onClick={openLoginDialogue} className="default-btn">
                                     Login Now
                                 </a>
                             </div>
