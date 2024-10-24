@@ -7,18 +7,19 @@ import { Roles } from "../../utils/allowedRoles";
 import { useRouter } from "next/router";
 import toast from "react-hot-toast";
 import { Tap4VendorContext } from "../../contexts";
+import { AppRoutes } from "../../utils/appRoutes";
 
 const VendorDetailsPage = ({ isAuthorized, isValidRole }) => {
   const router = useRouter();
-  const { displayAuthModal, toggleAuthModal } = useContext(Tap4VendorContext);
-  const [loading, setLoading] = useState(true); 
+  const { displayAuthModal, toggleAuthModal, updateCallBackUrl } = useContext(Tap4VendorContext);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     console.log('isValidRole in details', isValidRole);
     console.log('isAuthorized in details', isAuthorized);
 
     if (loading) {
-      setLoading(false); 
+      setLoading(false);
       return;
     }
 
@@ -27,15 +28,20 @@ const VendorDetailsPage = ({ isAuthorized, isValidRole }) => {
       if (!displayAuthModal) {
         toggleAuthModal();
       }
+      updateCallBackUrl(AppRoutes.vendorDetails);
       router.push("/");
+
+
     } else if (isAuthorized && !isValidRole) {
       toast.error("Please login or register as a market manager.");
       if (!displayAuthModal) {
         toggleAuthModal();
       }
+      updateCallBackUrl(AppRoutes.vendorDetails);
       router.push("/");
+
     }
-  }, [isAuthorized, isValidRole, loading]); 
+  }, [isAuthorized, isValidRole, loading]);
 
   // Return null if not authorized or loading
   // if (loading || !isAuthorized || !isValidRole) {

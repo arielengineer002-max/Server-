@@ -10,7 +10,7 @@ import toast from "react-hot-toast";
 import Cookies from 'js-cookie';
 
 const DashboardNavbar = ({ isAuthorized, isValidRole }) => {
-    const { displaySideMenu, toggleSideMenu, toggleAuthModal, displayAuthModal, toggleProfileNavigation, toggleIsAuthorized, setUserRole } = useContext(Tap4VendorContext);
+    const { displaySideMenu, toggleSideMenu, toggleAuthModal, displayAuthModal, toggleProfileNavigation, toggleIsAuthorized, setUserRole, updateCallBackUrl } = useContext(Tap4VendorContext);
     const router = useRouter();
     const [currentPath, setCurrentPath] = useState("");
     const [display, setDisplay] = useState(false);
@@ -50,22 +50,21 @@ const DashboardNavbar = ({ isAuthorized, isValidRole }) => {
         setDisplay(!display);
     };
 
-    const logOutStatically = () =>{
-  
+    const logOutStatically = () => {
+
         toggleProfileNavigation();
-     Cookies.set('userRole', '', {expires: 7})
-      if(displayAuthModal){
-        toggleAuthModal();
-      }
-      setUserRole("")
-      if(isAuthorized)
-      {
-        toggleIsAuthorized();
-    
-      }
-     
-    
-    router.push("/")
+        Cookies.set('userRole', '', { expires: 7 })
+        if (displayAuthModal) {
+            toggleAuthModal();
+        }
+        setUserRole("")
+        if (isAuthorized) {
+            toggleIsAuthorized();
+
+        }
+
+        updateCallBackUrl("");
+        router.push("/")
     }
 
     return (

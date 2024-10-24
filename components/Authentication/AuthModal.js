@@ -6,7 +6,7 @@ import { GeneralPopUp } from "../Common/PopUp";
 import { constants } from "../../utils/constants";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
-import { toast  } from "react-hot-toast";
+import { toast } from "react-hot-toast";
 
 //utils
 import { handleLogin } from "../../utils/auth";
@@ -27,9 +27,9 @@ import Cookies from 'js-cookie';
 const INITIAL_VENDOR = {
   businessName: "",
   email: "",
- 
+
   primaryContactName: "",
-  
+
 };
 
 const INITIAL_MANAGER = {
@@ -63,11 +63,14 @@ const INITIAL_AUTH_STATE = {
 
 
 const AuthModal = () => {
-const router = useRouter()
+  const router = useRouter()
 
   //context value
-  const { displayAuthModal, toggleAuthModal, setUserRole, toggleProfileNavigation, isAuthorized, toggleIsAuthorized} = useContext(Tap4VendorContext);
-  const { showRegistrationRolePopup, selectedRole, setSelectedRole, toggleRegistrationPopup, updateUserRole } = useContext(Tap4VendorContext);
+  const { displayAuthModal, toggleAuthModal, setUserRole, toggleProfileNavigation, isAuthorized, toggleIsAuthorized,
+    showRegistrationRolePopup, selectedRole, setSelectedRole, toggleRegistrationPopup, updateUserRole,
+    callBackUrl
+  } = useContext(Tap4VendorContext);
+
 
   //auth
   const [user, setUser] = useState(INITIAL_VENDOR);
@@ -89,51 +92,51 @@ const router = useRouter()
   const [showResetPasswordMail, setShowResetPasswordMail] = useState(false);
   const [showUpdatePassword, setShowUpdatePassword] = useState(false);
 
-  
-const toggleResetPassword = () => {
-if(!showResetPasswordMail){
-  setShowResetPasswordMail(true);
-  console.log('showResetPassword', showResetPasswordMail)
-}
-}
+
+  const toggleResetPassword = () => {
+    if (!showResetPasswordMail) {
+      setShowResetPasswordMail(true);
+      console.log('showResetPassword', showResetPasswordMail)
+    }
+  }
 
 
 
-const getResetCode = async(e) => {
-  e.preventDefault();
-  let email;
-  ({email} = authUser);
+  const getResetCode = async (e) => {
+    e.preventDefault();
+    let email;
+    ({ email } = authUser);
 
-try {
-  setLoading(true);
+    try {
+      setLoading(true);
 
-  const response = await generateResetCode(email);
- 
-  
-if(!response){
-  toast.error("An error occurred. Please try again.");
-}
-else if(response.status === 'success'){
-  setShowUpdatePassword(true);
-}
-
-  setLoading(false);
+      const response = await generateResetCode(email);
 
 
-  setDisplay(true);
+      if (!response) {
+        toast.error("An error occurred. Please try again.");
+      }
+      else if (response.status === 'success') {
+        setShowUpdatePassword(true);
+      }
 
- // toggleAuthModal();
-} catch (error) {
-  console.log("Error")
-  toast.error("An error occurred. Please try again.");
-  window.setTimeout(() => {
-    setRegisterError("");
-  }, 10000);
-} finally {
-  setLoading(false);
-}
+      setLoading(false);
 
-}
+
+      setDisplay(true);
+
+      // toggleAuthModal();
+    } catch (error) {
+      console.log("Error")
+      toast.error("An error occurred. Please try again.");
+      window.setTimeout(() => {
+        setRegisterError("");
+      }, 10000);
+    } finally {
+      setLoading(false);
+    }
+
+  }
 
   useEffect(() => {
     const statesList = State.getStatesOfCountry("US"); // US ISO code
@@ -158,8 +161,8 @@ else if(response.status === 'success'){
     setUpdatePassword((prevState) => ({ ...prevState, [name]: value }));
   }
 
-  const handleMarketManagerChange = (e) =>{
-    const { name, value} = e.target;
+  const handleMarketManagerChange = (e) => {
+    const { name, value } = e.target;
     setManager((prevState) => ({ ...prevState, [name]: value }));
   }
 
@@ -180,8 +183,7 @@ else if(response.status === 'success'){
     console.log('Registration Habdling')
     console.log('ShowRegistrationPopUp', showRegistrationRolePopup)
     console.log('selected role', selectedRole)
-    if(!showRegistrationRolePopup)
-    {
+    if (!showRegistrationRolePopup) {
       toggleRegistrationPopup();
 
     }
@@ -200,30 +202,29 @@ else if(response.status === 'success'){
     console.log('selected role', selectedRole)
   };
 
-const handleUpdatePassword = async (e) => {
-  try
-  {
-    const payload = [...updatePassword];
-    const response = await updatePassword(updatePassword);
+  const handleUpdatePassword = async (e) => {
+    try {
+      const payload = [...updatePassword];
+      const response = await updatePassword(updatePassword);
+    }
+    catch (error) {
+      toast.error("Unable to verify the rest code.")
+    }
+
   }
-  catch(error){
-    toast.error("Unable to verify the rest code.")
-  }
- 
-}
 
   const handleSubmit = async (e) => {
     console.log('registering')
     console.log('manager', manager)
     e.preventDefault();
-    let password;  
-    let confirmPassword;  
+    let password;
+    let confirmPassword;
 
     if (selectedRole === constants.vendorRole) {
-        ({ password, confirmPassword } = user); 
+      ({ password, confirmPassword } = user);
     } else if (selectedRole === constants.marketingManagerRole) {
-      
-        ({ password, confirmPassword } = manager); 
+
+      ({ password, confirmPassword } = manager);
     }
 
     if (!validatePassword(password)) {
@@ -241,19 +242,17 @@ const handleUpdatePassword = async (e) => {
     try {
       setLoading(true);
 
-      
-      if(selectedRole === constants.vendorRole)
-      {
+
+      if (selectedRole === constants.vendorRole) {
         const payload = { ...user };
         const response = await registerVendor(payload)
       }
-      if(selectedRole === constants.marketingManagerRole)
-      {
+      if (selectedRole === constants.marketingManagerRole) {
         const payload = { ...manager };
         const response = await registerMarketingManager(payload)
       }
-      
-    
+
+
       //handleLogin(response.data);
       setLoading(false);
 
@@ -302,68 +301,87 @@ const handleUpdatePassword = async (e) => {
     setLoading(true);
     //const payload = { ...user };
     const payload = { ...authUser };
-    try{
-    //  const response = await userLogin(payload)
-    
-if(payload.email === authenticatedManager.email && payload.password === authenticatedManager.password){
-  setUserRole(Roles.Manager);
-  updateUserRole(Roles.Manager);
-  Cookies.set('isAuthorized', 'false');
-  const showProfileNavigation = Cookies.get('showProfileNavigationCookie') === 'true';
-  console.log('profileNavInAuthModal', showProfileNavigation)
+    try {
+      //  const response = await userLogin(payload)
 
- if(!isAuthorized){
-  toggleIsAuthorized();
- }
+      if (payload.email === authenticatedManager.email && payload.password === authenticatedManager.password) {
+        setUserRole(Roles.Manager);
+        updateUserRole(Roles.Manager);
+        Cookies.set('isAuthorized', 'false');
+        const showProfileNavigation = Cookies.get('showProfileNavigationCookie') === 'true';
+        console.log('profileNavInAuthModal', showProfileNavigation)
 
-  if(!showProfileNavigation){
-    toggleProfileNavigation();
-  }
-  setLoading(true); // Show the loader
-  
-  // setTimeout(() => {
-  //   setLoading(false); // Hide the loader after 4 seconds
-    router.push("/vendorDetails/?1");
-}
- else if(payload.email === authenticatedVendor.email && payload.password === authenticatedVendor.password){
-  setUserRole(Roles.VENDOR);
-  updateUserRole(Roles.VENDOR);
-  Cookies.set('isAuthorized', 'false');
-  const showProfileNavigation = Cookies.get('showProfileNavigationCookie') === 'true';
-  console.log('profileNavInAuthModal', showProfileNavigation)
-  if(!isAuthorized){
-    toggleIsAuthorized();
-   }
-  if(!showProfileNavigation){
-    toggleProfileNavigation();
-  }
-  setLoading(true); // Show the loader
-  
-  // setTimeout(() => {
-  //   setLoading(false); // Hide the loader after 4 seconds
-    router.push("/dashboard/profile");
- }
- else{
-  toast.error("Invalid Credentials");
-}
+        if (!isAuthorized) {
+          toggleIsAuthorized();
+        }
 
-  // const showProfileNavigation = Cookies.get('showProfileNavigationCookie') === 'true';
-  // console.log('profileNavInAuthModal', showProfileNavigation)
+        if (!showProfileNavigation) {
+          toggleProfileNavigation();
+        }
+        setLoading(true); // Show the loader
+        if (displayAuthModal) {
+          toggleAuthModal();
+        }
+        console.log("CAllBAckUrl", callBackUrl)
+        // setTimeout(() => {
+        //   setLoading(false); // Hide the loader after 4 seconds
+        if (callBackUrl.trim() === "") {
 
-  // if(!showProfileNavigation){
-  //   toggleProfileNavigation();
-  // }
-  // setLoading(true); // Show the loader
-  
-  // setTimeout(() => {
-  //   setLoading(false); // Hide the loader after 4 seconds
-    // router.push("/vendorDetails/?1");
-  // }, 4000);
-  // setLoading(false);
+          router.push("/vendorDetails/?1");
+        }
+        else {
+          router.push(callBackUrl);
+        }
 
-  // setRegisterResponse(response.data);
 
-  // setDisplay(true);
+      }
+      else if (payload.email === authenticatedVendor.email && payload.password === authenticatedVendor.password) {
+        setUserRole(Roles.VENDOR);
+        updateUserRole(Roles.VENDOR);
+        Cookies.set('isAuthorized', 'false');
+        const showProfileNavigation = Cookies.get('showProfileNavigationCookie') === 'true';
+        console.log('profileNavInAuthModal', showProfileNavigation)
+        if (!isAuthorized) {
+          toggleIsAuthorized();
+        }
+        if (!showProfileNavigation) {
+          toggleProfileNavigation();
+        }
+        setLoading(true); // Show the loader
+
+        if (displayAuthModal) {
+          toggleAuthModal();
+        }
+        // console.log('updatedCallbackUrl', callBackUrl)
+        // if (callBackUrl) {
+        //   router.push(callBackUrl);
+        // }
+        // else {
+          router.push("/dashboard/profile");
+        // }
+
+      }
+      else {
+        toast.error("Invalid Credentials");
+      }
+
+      // const showProfileNavigation = Cookies.get('showProfileNavigationCookie') === 'true';
+      // console.log('profileNavInAuthModal', showProfileNavigation)
+
+      // if(!showProfileNavigation){
+      //   toggleProfileNavigation();
+      // }
+      // setLoading(true); // Show the loader
+
+      // setTimeout(() => {
+      //   setLoading(false); // Hide the loader after 4 seconds
+      // router.push("/vendorDetails/?1");
+      // }, 4000);
+      // setLoading(false);
+
+      // setRegisterResponse(response.data);
+
+      // setDisplay(true);
 
 
 
@@ -374,9 +392,9 @@ if(payload.email === authenticatedManager.email && payload.password === authenti
 
       // setRegisterResponse(response.data);
 
-       setDisplay(true);
+      setDisplay(true);
 
-     // setUser(INITIAL_VENDOR);
+      // setUser(INITIAL_VENDOR);
       //toggleAuthModal();
     } catch (error) {
       catchErrors(error, setRegisterError);
@@ -422,152 +440,152 @@ if(payload.email === authenticatedManager.email && payload.password === authenti
               </ul>
 
               <div className="tab-content" id="myTabContent">
-              <TabPanel>
-  <div className="tab-pane" id="login">
-    <div className="miran-login">
-      {showResetPasswordMail ? (
-        <div className="login-with-account">
-          {loginError && (
-            <Alert variant="danger" show={true} onClose={onDismiss}>
-              {loginError}
-            </Alert>
-          )}
-          <div className="back-arrow" onClick={() => setShowResetPasswordMail(false)}>
-            ← 
-          </div>
-          <form onSubmit={getResetCode}>
-            <div className="form-group">
-              <input
-                type="email"
-                className="form-control"
-                placeholder="Please enter your email"
-                name="email"
-                value={authUser.email}
-                onChange={handleAuthChange}
-              />
-            </div>
-            <button type="submit">
-              Send Reset Code{" "}
-              {loading && (
-                <Spinner
-                  color="success"
-                  className="product-spinner"
-                  animation="border"
-                  size="sm"
-                />
-              )}
-            </button>
-          </form>
-        </div>
-      ) : showUpdatePassword ? (
-        <div className="login-with-account">
-          {loginError && (
-            <Alert variant="danger" show={true} onClose={onDismiss}>
-              {loginError}
-            </Alert>
-          )}
-          <form onSubmit={handleUpdatePassword}>
-            <div className="form-group">
-              <input
-                type="text"
-                placeholder="Enter reset code"
-                className="form-control"
-                name="resetCode"
-                onChange={handleUpdatePasswordChange}
-              />
-            </div>
-            <div className="form-group">
-              <input
-                type="password"
-                placeholder="New Password"
-                className="form-control"
-                name="newPassword"
-                onChange={handleUpdatePasswordChange}
-              />
-            </div>
-            <div className="form-group">
-              <input
-                type="password"
-                placeholder="Confirm New Password"
-                className="form-control"
-                name="confirmNewPassword"
-                onChange={handleUpdatePasswordChange}
-              />
-            </div>
-            <button type="submit">
-              Update Password{" "}
-              {loading && (
-                <Spinner
-                  color="success"
-                  className="product-spinner"
-                  animation="border"
-                  size="sm"
-                />
-              )}
-            </button>
-          </form>
-        </div>
-      ) : (
-        <div className="login-with-account">
-          {loginError && (
-            <Alert variant="danger" show={true} onClose={onDismiss}>
-              {loginError}
-            </Alert>
-          )}
-          <form onSubmit={handleAuthSubmit}>
-            <div className="form-group">
-              <input
-                type="email"
-                className="form-control"
-                placeholder="Email"
-                name="email"
-                onChange={handleAuthChange}
-              />
-            </div>
-            <div className="form-group password-container">
-              <input
-               type={passwordVisible ? "text" : "password"}
-                placeholder="Password"
-                className="form-control"
-                name="password"
-                onChange={handleAuthChange}
-                
-              />
-               <span className="password-icon" onClick={() => setPasswordVisible(!passwordVisible)}>
-                              <FontAwesomeIcon icon={passwordVisible ? faEye : faEyeSlash} />
-                            </span>
-              {validationError && <span>{validationError}</span>}
-            </div>
-            <button type="submit">
-              Login Now{" "}
-              {loading && (
-                <Spinner
-                  color="success"
-                  className="product-spinner"
-                  animation="border"
-                  size="sm"
-                />
-              )}
-            </button>
-          </form>
-          <span className="dont-account">
-            Forgot Password? <a href="#" onClick={toggleResetPassword}>Reset Now</a>
-          </span>
-          {/* <span className="dont-account">
+                <TabPanel>
+                  <div className="tab-pane" id="login">
+                    <div className="miran-login">
+                      {showResetPasswordMail ? (
+                        <div className="login-with-account">
+                          {loginError && (
+                            <Alert variant="danger" show={true} onClose={onDismiss}>
+                              {loginError}
+                            </Alert>
+                          )}
+                          <div className="back-arrow" onClick={() => setShowResetPasswordMail(false)}>
+                            ←
+                          </div>
+                          <form onSubmit={getResetCode}>
+                            <div className="form-group">
+                              <input
+                                type="email"
+                                className="form-control"
+                                placeholder="Please enter your email"
+                                name="email"
+                                value={authUser.email}
+                                onChange={handleAuthChange}
+                              />
+                            </div>
+                            <button type="submit">
+                              Send Reset Code{" "}
+                              {loading && (
+                                <Spinner
+                                  color="success"
+                                  className="product-spinner"
+                                  animation="border"
+                                  size="sm"
+                                />
+                              )}
+                            </button>
+                          </form>
+                        </div>
+                      ) : showUpdatePassword ? (
+                        <div className="login-with-account">
+                          {loginError && (
+                            <Alert variant="danger" show={true} onClose={onDismiss}>
+                              {loginError}
+                            </Alert>
+                          )}
+                          <form onSubmit={handleUpdatePassword}>
+                            <div className="form-group">
+                              <input
+                                type="text"
+                                placeholder="Enter reset code"
+                                className="form-control"
+                                name="resetCode"
+                                onChange={handleUpdatePasswordChange}
+                              />
+                            </div>
+                            <div className="form-group">
+                              <input
+                                type="password"
+                                placeholder="New Password"
+                                className="form-control"
+                                name="newPassword"
+                                onChange={handleUpdatePasswordChange}
+                              />
+                            </div>
+                            <div className="form-group">
+                              <input
+                                type="password"
+                                placeholder="Confirm New Password"
+                                className="form-control"
+                                name="confirmNewPassword"
+                                onChange={handleUpdatePasswordChange}
+                              />
+                            </div>
+                            <button type="submit">
+                              Update Password{" "}
+                              {loading && (
+                                <Spinner
+                                  color="success"
+                                  className="product-spinner"
+                                  animation="border"
+                                  size="sm"
+                                />
+                              )}
+                            </button>
+                          </form>
+                        </div>
+                      ) : (
+                        <div className="login-with-account">
+                          {loginError && (
+                            <Alert variant="danger" show={true} onClose={onDismiss}>
+                              {loginError}
+                            </Alert>
+                          )}
+                          <form onSubmit={handleAuthSubmit}>
+                            <div className="form-group">
+                              <input
+                                type="email"
+                                className="form-control"
+                                placeholder="Email"
+                                name="email"
+                                onChange={handleAuthChange}
+                              />
+                            </div>
+                            <div className="form-group password-container">
+                              <input
+                                type={passwordVisible ? "text" : "password"}
+                                placeholder="Password"
+                                className="form-control"
+                                name="password"
+                                onChange={handleAuthChange}
+
+                              />
+                              <span className="password-icon" onClick={() => setPasswordVisible(!passwordVisible)}>
+                                <FontAwesomeIcon icon={passwordVisible ? faEye : faEyeSlash} />
+                              </span>
+                              {validationError && <span>{validationError}</span>}
+                            </div>
+                            <button type="submit">
+                              Login Now{" "}
+                              {loading && (
+                                <Spinner
+                                  color="success"
+                                  className="product-spinner"
+                                  animation="border"
+                                  size="sm"
+                                />
+                              )}
+                            </button>
+                          </form>
+                          <span className="dont-account">
+                            Forgot Password? <a href="#" onClick={toggleResetPassword}>Reset Now</a>
+                          </span>
+                          {/* <span className="dont-account">
             Want to update your password? <a href="#" onClick={() => setShowUpdatePassword(true)}>Update Now</a>
           </span> */}
-        </div>
-      )}
-    </div>
-  </div>
-</TabPanel>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </TabPanel>
 
 
 
                 <TabPanel>
                   {showRegistrationRolePopup ? (
                     <GeneralPopUp
-                     
+
                       buttons={[
                         { label: "Vendor", onClick: () => handleRoleSelect(constants.vendorRole), className: "btn-vendor" },
                         { label: "Market Manager", onClick: () => handleRoleSelect(constants.marketingManagerRole), className: "btn-manager" }
@@ -618,15 +636,15 @@ if(payload.email === authenticatedManager.email && payload.password === authenti
                                 />
                               </div>
                               <div className="form-group">
-                            <input
-                              type="email"
-                              placeholder="Email"
-                              className="form-control"
-                              name="email"
-                            //  value={user.email}
-                            onChange={handleChange}
-                            />
-                          </div>
+                                <input
+                                  type="email"
+                                  placeholder="Email"
+                                  className="form-control"
+                                  name="email"
+                                  //  value={user.email}
+                                  onChange={handleChange}
+                                />
+                              </div>
                               <div className="form-group">
                                 <input
                                   type="text"
@@ -637,37 +655,37 @@ if(payload.email === authenticatedManager.email && payload.password === authenti
                                   onChange={handleChange}
                                 />
                               </div>
-                              
-                          <div className="form-group password-container">
-                            <input
-                              type={passwordVisible ? "text" : "password"}
-                              placeholder="Password"
-                              className="form-control"
-                              name="password"
-                           //   value={user.password}
-                           onChange={handleChange}
-                            />
-                            <span className="password-icon" onClick={() => setPasswordVisible(!passwordVisible)}>
-                              <FontAwesomeIcon icon={passwordVisible ? faEye : faEyeSlash} />
-                            </span>
-                            <span className = "validationError">{validationError}</span>
 
-                          </div>
+                              <div className="form-group password-container">
+                                <input
+                                  type={passwordVisible ? "text" : "password"}
+                                  placeholder="Password"
+                                  className="form-control"
+                                  name="password"
+                                  //   value={user.password}
+                                  onChange={handleChange}
+                                />
+                                <span className="password-icon" onClick={() => setPasswordVisible(!passwordVisible)}>
+                                  <FontAwesomeIcon icon={passwordVisible ? faEye : faEyeSlash} />
+                                </span>
+                                <span className="validationError">{validationError}</span>
 
-                          <div className="form-group password-container">
-                            <input
-                              type={confirmPasswordVisible ? "text" : "password"}
-                              placeholder="Confirm Password"
-                              className="form-control"
-                              name="confirmPassword"
-                             // value={user.confirmPassword}
-                              onChange={handleChange}
-                            />
-                            <span className="password-icon" onClick={() => setConfirmPasswordVisible(!confirmPasswordVisible)}>
-                              <FontAwesomeIcon icon={confirmPasswordVisible ? faEye : faEyeSlash} />
-                            </span>
-                            
-                          </div>
+                              </div>
+
+                              <div className="form-group password-container">
+                                <input
+                                  type={confirmPasswordVisible ? "text" : "password"}
+                                  placeholder="Confirm Password"
+                                  className="form-control"
+                                  name="confirmPassword"
+                                  // value={user.confirmPassword}
+                                  onChange={handleChange}
+                                />
+                                <span className="password-icon" onClick={() => setConfirmPasswordVisible(!confirmPasswordVisible)}>
+                                  <FontAwesomeIcon icon={confirmPasswordVisible ? faEye : faEyeSlash} />
+                                </span>
+
+                              </div>
                             </>
                           ) : selectedRole === constants.marketingManagerRole ? (
                             // Market Manager registration form
@@ -701,7 +719,7 @@ if(payload.email === authenticatedManager.email && payload.password === authenti
                                   placeholder="Primary Contact Number"
                                   className="form-control"
                                   name="primaryContactNumber"
-                                //  value={user.primaryContactNumber}
+                                  //  value={user.primaryContactNumber}
                                   onChange={handleMarketManagerChange}
                                 />
                               </div>
@@ -711,51 +729,51 @@ if(payload.email === authenticatedManager.email && payload.password === authenti
                                   placeholder="Primary Contact Email"
                                   className="form-control"
                                   name="primaryContactEmail"
-                                //  value={user.primaryContactEmail}
+                                  //  value={user.primaryContactEmail}
                                   onChange={handleMarketManagerChange}
                                 />
                               </div>
                               <div className="form-group">
-                            <input
-                              type="email"
-                              placeholder="Email"
-                              className="form-control"
-                              name="email"
-                            //  value={user.email}
-                            onChange={handleMarketManagerChange}
-                            />
-                          </div>
-                          
-                          <div className="form-group password-container">
-                            <input
-                              type={passwordVisible ? "text" : "password"}
-                              placeholder="Password"
-                              className="form-control"
-                              name="password"
-                           //   value={user.password}
-                           onChange={handleMarketManagerChange}
-                            />
-                            <span className="password-icon" onClick={() => setPasswordVisible(!passwordVisible)}>
-                              <FontAwesomeIcon icon={passwordVisible ? faEye : faEyeSlash} />
-                            </span>
-                            <span className = "validationError">{validationError}</span>
+                                <input
+                                  type="email"
+                                  placeholder="Email"
+                                  className="form-control"
+                                  name="email"
+                                  //  value={user.email}
+                                  onChange={handleMarketManagerChange}
+                                />
+                              </div>
 
-                          </div>
+                              <div className="form-group password-container">
+                                <input
+                                  type={passwordVisible ? "text" : "password"}
+                                  placeholder="Password"
+                                  className="form-control"
+                                  name="password"
+                                  //   value={user.password}
+                                  onChange={handleMarketManagerChange}
+                                />
+                                <span className="password-icon" onClick={() => setPasswordVisible(!passwordVisible)}>
+                                  <FontAwesomeIcon icon={passwordVisible ? faEye : faEyeSlash} />
+                                </span>
+                                <span className="validationError">{validationError}</span>
 
-                          <div className="form-group password-container">
-                            <input
-                              type={confirmPasswordVisible ? "text" : "password"}
-                              placeholder="Confirm Password"
-                              className="form-control"
-                              name="confirmPassword"
-                             // value={user.confirmPassword}
-                              onChange={handleMarketManagerChange}
-                            />
-                            <span className="password-icon" onClick={() => setConfirmPasswordVisible(!confirmPasswordVisible)}>
-                              <FontAwesomeIcon icon={confirmPasswordVisible ? faEye : faEyeSlash} />
-                            </span>
-                            
-                          </div>
+                              </div>
+
+                              <div className="form-group password-container">
+                                <input
+                                  type={confirmPasswordVisible ? "text" : "password"}
+                                  placeholder="Confirm Password"
+                                  className="form-control"
+                                  name="confirmPassword"
+                                  // value={user.confirmPassword}
+                                  onChange={handleMarketManagerChange}
+                                />
+                                <span className="password-icon" onClick={() => setConfirmPasswordVisible(!confirmPasswordVisible)}>
+                                  <FontAwesomeIcon icon={confirmPasswordVisible ? faEye : faEyeSlash} />
+                                </span>
+
+                              </div>
                               <div className="form-group">
                                 <input
                                   type="text"
@@ -772,7 +790,7 @@ if(payload.email === authenticatedManager.email && payload.password === authenti
                                   placeholder="Website"
                                   className="form-control"
                                   name="website"
-                                 // value={user.website}
+                                  // value={user.website}
                                   onChange={handleMarketManagerChange}
                                 />
                               </div>
@@ -782,7 +800,7 @@ if(payload.email === authenticatedManager.email && payload.password === authenti
                                   placeholder="Phone Number"
                                   className="form-control"
                                   name="phoneNumber"
-                                 // value={user.phoneNumber}
+                                  // value={user.phoneNumber}
                                   onChange={handleMarketManagerChange}
                                 />
                               </div>
@@ -792,7 +810,7 @@ if(payload.email === authenticatedManager.email && payload.password === authenti
                                   placeholder="Primary Contact Address"
                                   className="form-control"
                                   name="primaryContactAddress"
-                                //  value={user.primaryContactAddress}
+                                  //  value={user.primaryContactAddress}
                                   onChange={handleMarketManagerChange}
                                 />
                               </div>
@@ -811,7 +829,7 @@ if(payload.email === authenticatedManager.email && payload.password === authenti
                                   name="state"
                                   value={selectedState}
                                   onChange={(e) => {
-                                    handleStateChange(e); 
+                                    handleStateChange(e);
                                     handleMarketManagerChange(e)
                                   }}
                                   className="form-control"
@@ -831,7 +849,7 @@ if(payload.email === authenticatedManager.email && payload.password === authenti
                                   placeholder="City"
                                   className="form-control"
                                   name="city"
-                                 // value={user.city}
+                                  // value={user.city}
                                   onChange={handleMarketManagerChange}
                                 />
                               </div>
@@ -841,14 +859,14 @@ if(payload.email === authenticatedManager.email && payload.password === authenti
                                   placeholder="Zip/Postal Code"
                                   className="form-control"
                                   name="postalCode"
-                                 // value={user.postalCode}
+                                  // value={user.postalCode}
                                   onChange={handleMarketManagerChange}
                                 />
                               </div>
                             </>
                           ) : null}
 
-                          
+
 
 
                           <button type="submit">
@@ -863,7 +881,7 @@ if(payload.email === authenticatedManager.email && payload.password === authenti
                             )}
                           </button>
                         </form>
-                      
+
                       </div>
                     </div>
                   ) : null}
