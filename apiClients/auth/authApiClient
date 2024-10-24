@@ -1,0 +1,66 @@
+import axios from "axios";
+import { environment } from "../../utils/environments";
+import { API_URL } from "../../utils/apiUrl";
+
+const apiClient = axios.create({
+    baseURL: environment.liveUrl
+})
+
+export const registerVendor = async (vendorData) => {
+    try {
+      console.log('vendorData', vendorData)
+      const response = await apiClient.post(`${API_URL.registerVendor}`, vendorData);
+      return response;
+    } 
+    catch (error) {
+      
+    }
+  };
+
+  export const registerMarketingManager = async (managerData) => {
+    try{
+      console.log('registerManagerAPiCLient', managerData)
+      const response = await apiClient.post(`${API_URL.registerMarketingManager}`, managerData);
+      return response;
+    }
+    catch(error){
+      
+    }
+  }
+
+  export const userLogin = async (loginModel) => {
+    try {
+      const response = await apiClient.post(`${API_URL.login}`, loginModel)
+      .then(res => {
+        return res;
+      })
+      .catch(err => {
+        throw (err)
+      });
+      
+    } catch (error) {
+    }
+  };
+
+  export const generateResetCode = async (resetEmail) => {
+    try{
+      const response = await apiClient.post(`${API_URL.generateResetCode}`, resetEmail);
+      console.log('apiResponse', response)
+      return response;
+    }
+    catch(error){
+     
+    }
+   
+  };
+
+  export const validateResetCode = async (resetPasswordModel) => {
+    try {
+      const response = await apiClient.post(`${API_URL.validateResetCode}`, resetPasswordModel);
+      return response;
+    }
+    catch(error)
+    {
+     console.log(error);
+    }
+  };
