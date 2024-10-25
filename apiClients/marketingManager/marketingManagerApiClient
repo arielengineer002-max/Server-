@@ -1,0 +1,48 @@
+import axios from "axios";
+import { environment } from "../../utils/environments";
+import { API_URL } from "../../utils/apiUrl";
+
+const apiClient = axios.create({
+    baseURL: environment.liveUrl
+})
+
+export const getVendorDetails = async (vendorId) => {
+    await apiClient.get(`${API_URL.getVendorDetails}?vendorId=${vendorId}`)
+        .then(res => {
+            return res
+        })
+        .catch(error => {
+            throw error
+        }
+        )
+}
+
+export const addToFavorites = async (vendorId) => {
+    await apiClient.put(`${API_URL.addToFavorites}?vendorId=${vendorId}`)
+        .then(res => {
+            return res
+        })
+        .catch(error => {
+            throw error
+        })
+}
+
+export const getPaginatedFavorites = async (pageNumber, pageSize, searchString) => {
+    await apiClient.get(`${API_URL.getPaginatedFavorites}`)
+        .then(res => {
+            return res;
+        })
+        .catch(error => {
+            throw error;
+        })
+}
+
+export const removeFromFavorites = async (vendorId) => {
+    await apiClient.delete(`${API_URL.removeFromFavorites}?vendorId=${vendorId}`)
+    .then(res => {
+        return res;
+    })
+    .catch(error => {
+        throw error;
+    })
+}

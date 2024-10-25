@@ -45,7 +45,7 @@ const DashboardNavbar = ({ isAuthorized, isValidRole }) => {
     } // Debugging log
   }, [router.pathname, isAuthorized, isValidRole, loading]);
 
-  const logOutStatically = () => {
+  const logOutStatically = async () => {
 
     toggleProfileNavigation();
     Cookies.set('userRole', '', { expires: 7 })
@@ -58,7 +58,6 @@ const DashboardNavbar = ({ isAuthorized, isValidRole }) => {
 
     }
     updateCallBackUrl("");
-
     router.push("/")
   }
 

@@ -1,52 +1,85 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useContext, useEffect } from "react";
 import Link from "next/link";
-import Sidebar from "../Chat/Sidebar";
 import { Tap4VendorContext } from "../../../contexts";
 import { faComment, faTimes } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { vendors } from "../../../utils/commonData";
 import ChatModal from "../../Common/ChatModal";
-
+import { removeFromFavorites } from "../../../apiClients/marketingManager/marketingManagerApiClient";
+import { ApiResponseStatus } from "../../../utils/apiResponseStatus";
 
 const Favorites = () => {
 
     const { isChatOpen, setIsChatOpen, openChat } = useContext(Tap4VendorContext);
-
-
-
-    //const displayedVendors = sortedVendors();
-
-    const displayedVendors = vendors;
+    const [favorites, setFavorites] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
+    const [totalFavorites, setTotalFavorites] = useState(0);
 
     const handleChatOpen = () => {
         openChat();
     }
+
+    useEffect(() => {
+        setFavorites(vendors);
+    }, [currentPage]);
+
+    //Uncomment to make API call
+
+    // useEffect(() => {
+    //     const fetchFavorites = async () => {
+    //         try {
+    //             setLoading(true);
+    //             const favoritesResponse = await getPaginatedFavorites(pageNumber, pageSize);
+    //             setFavorites(favoritesResponse.data);
+    //             setTotalFavorites(favoritesResponse.TotalCount);
+    //         } catch (err) {
+    //             setError(err);
+    //         } finally {
+    //             setLoading(false);
+    //         }
+    //     };
+
+    //     fetchFavorites();
+    // }, [currentPage]);
+
+    const removeVendorFromFavorites = async (vendorId) => {
+        const response = await removeFromFavorites(vendorId);
+        if (response.status === ApiResponseStatus.success) {
+            toast.success("Removed from favorites");
+            //  fetchFavorites();
+        }
+        else {
+            toast.error("Some error occured. Please try again");
+        }
+        console.log(`Removing vendor with ID: ${vendorId}`);
+    };
 
     return (
         <>
             {isChatOpen ? <ChatModal /> : ""}
             <div className="listings-area ">
                 <div className="container">
-                    <h2 style={{textAlign: "center"}}>Favorites</h2>
+                    <h2 style={{ textAlign: "center" }}>Favorites</h2>
                     <div className="row">
 
                         <div className="col-lg-12 col-md-12">
                             <div className="listings-grid-sorting row align-items-center">
                                 <div className="col-lg-5 col-md-6 result-count">
                                     <p className="ms-4">
-                                        {displayedVendors.length > 0 ? (
-                                            <>We found <span className="count">{displayedVendors.length}</span> favorites available for you</>
+                                        {favorites.length > 0 ? (
+                                            <>We found <span className="count">{favorites.length}</span> favorites available for you</>
                                         ) : (
                                             <>No listings available for you</>
                                         )}
                                     </p>
                                 </div>
-
-
                             </div>
 
                             <div className="row ms-3">
-                                {displayedVendors.map((vendor) => (
+                                {favorites.map((vendor) => (
                                     <div className="col-lg-4 col-md-4" key={vendor.vendorId}>
                                         <div className="single-listings-item list-single-display" style={{ position: 'relative' }}>
                                             <div className="row m-0">
@@ -64,7 +97,7 @@ const Favorites = () => {
                                                             </span>
                                                             <span
                                                                 className="remove-favorite me-2"
-                                                                onClick={() => removeFromFavorites(vendor.vendorId)}
+                                                                onClick={() => removeVendorFromFavorites(vendor.vendorId)}
                                                                 style={{ cursor: 'pointer' }}
                                                             >
                                                                 <FontAwesomeIcon icon={faTimes} className="text-danger remove-favorites" />
@@ -86,11 +119,11 @@ const Favorites = () => {
                                                         <div className="d-flex align-items-center justify-content-between">
                                                             <div className="rating">
                                                                 <i className="bx bxs-star"></i>
-                                                                <i className="bx bxs-star"></i>
-                                                                <i className="bx bxs-star"></i>
-                                                                <i className="bx bxs-star"></i>
-                                                                <i className="bx bxs-star"></i>
                                                                 <span className="count">(18)</span>
+                                                                <i className="bx bxs-star"></i>
+                                                                <i className="bx bxs-star"></i>
+                                                                <i className="bx bxs-star"></i>
+                                                                <i className="bx bxs-star"></i>
                                                             </div>
                                                         </div>
                                                         <div className="d-flex align-items-center justify-content-between flex-wrap">
@@ -118,18 +151,32 @@ const Favorites = () => {
 
                                 <div className="col-lg-12 col-md-12">
                                     <div className="pagination-area text-center">
-                                        <a href="#" className="prev page-numbers">
+                                        <button
+                                            className="prev page-numbers"
+                                            onClick={() => handlePageChange(currentPage - 1)}
+                                            disabled={currentPage === 1}
+                                        >
                                             <i className="bx bx-chevrons-left"></i>
-                                        </a>
+                                        </button>
                                         <span className="page-numbers current" aria-current="page">
-                                            1
+                                            {currentPage}
                                         </span>
-                                        <a href="#" className="page-numbers">2</a>
-                                        <a href="#" className="page-numbers">3</a>
-                                        <a href="#" className="page-numbers">4</a>
-                                        <a href="#" className="next page-numbers">
+                                        {Array.from({ length: Math.ceil(totalFavorites / pageSize) }, (_, index) => (
+                                            <button
+                                                key={index}
+                                                className="page-numbers"
+                                                onClick={() => handlePageChange(index + 1)}
+                                            >
+                                                {index + 1}
+                                            </button>
+                                        ))}
+                                        <button
+                                            className="next page-numbers"
+                                            onClick={() => handlePageChange(currentPage + 1)}
+                                            disabled={currentPage >= Math.ceil(totalFavorites / pageSize)}
+                                        >
                                             <i className="bx bx-chevrons-right"></i>
-                                        </a>
+                                        </button>
                                     </div>
                                 </div>
                             </div>

@@ -18,6 +18,9 @@ const Tap4VendorProvider = ({ children }) => {
   const [callBackUrl, setCallBackUrl] = useState("");
   const [selectedVendorId, setSelectedVendorId] = useState(null);
 
+  useEffect(() => {
+    setUserRole(Cookies.get('userRole'))
+  }, [])
 
   const resetUserRole = () => {
     Cookies.set('userRole', '', {expires: 7})

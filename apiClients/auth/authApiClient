@@ -64,3 +64,13 @@ export const registerVendor = async (vendorData) => {
      console.log(error);
     }
   };
+
+  export const getUserRole = async () => {
+    await apiClient.get(`${API_URL.getUserRole}`)
+    .then(res => {
+      return res;
+    })
+    .catch(error => {
+      throw error;
+    })
+  }
