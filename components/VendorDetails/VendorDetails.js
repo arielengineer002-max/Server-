@@ -9,6 +9,9 @@ import { faHeart, faComment } from "@fortawesome/free-solid-svg-icons";
 import { Tap4VendorContext } from "../../contexts";
 import ChatModal from "../Common/ChatModal";
 import toast from "react-hot-toast";
+import { getVendorDetails } from "../../apiClients/marketingManager/marketingManagerApiClient";
+import { addToFavorites } from "../../apiClients/marketingManager/marketingManagerApiClient";
+import { ApiResponseStatus } from "../../utils/apiResponseStatus";
 
 
 const settings = {
@@ -103,19 +106,40 @@ const vendorDetails = {
 const VendorDetailsComponent = () => {
 
   const { isChatOpen, displayAuthModal, toggleAuthModal, openChat, updateCallBackUrl } = useContext(Tap4VendorContext);
+  // const [vendorDetails, setVendorDetails] = useState(null);  
+  const [visibleProducts, setVisibleProducts] = useState(2);
+  const [isFavoriteVendor, setFavoriteVendor] = useState(false);
+
+  const vendorId = new URLSearchParams(location.search).get('');
 
   const handleChatOpen = () => {
     openChat();
   }
 
-  const [visibleProducts, setVisibleProducts] = useState(2);
-  const [isFavoriteVendor, setFavoriteVendor] = useState(false);
-
   const handleLoadMore = () => {
     setVisibleProducts((prev) => prev + 2); // Load 2 more products
   };
 
-  const toggleFavorite = () => {
+  const toggleFavorite = async () => {
+    //UnComment the below code to call the API.
+
+    // const addToFavoriteResponse = await addToFavorites(vendorDetails.vendorId);
+    // if(addToFavoriteResponse.status === ApiResponseStatus.success)
+    //   {
+    //     setFavoriteVendor(!isFavoriteVendor)
+    //     if (!isFavoriteVendor) {
+    //       toast.success('Added to favourites.')
+    //     }
+    //     else {
+    //       toast.error("Removed from favorites.")
+    //     }
+    // }
+    // else
+    // {
+    //   toast.error('Some error occured. Please try again.')
+    // }
+
+
     setFavoriteVendor(!isFavoriteVendor)
     if (!isFavoriteVendor) {
       toast.success('Added to favourites.')
@@ -131,6 +155,20 @@ const VendorDetailsComponent = () => {
     console.log("setting callbackURL as empty")
   }, [])
 
+  //unComment the below code to fetch the vendor details from the API.
+
+  // useEffect(() => {
+  //   const fetchVendorDetails = async () => {
+  //     try {
+  //       const vendorDetailsResponse = await getVendorDetails(vendorId);
+  //       setVendorDetails(vendorDetailsResponse.data);
+  //     } catch (error) {
+  //       console.error("Failed to fetch vendor details", error);
+  //     }
+  //   };
+
+  //   fetchVendorDetails();
+  // }, [vendorId]);
 
   useEffect(() => {
     if (displayAuthModal) {
@@ -279,47 +317,20 @@ const VendorDetailsComponent = () => {
 
                 )}
 
-
-
-
-
-
-
-
               </div>
             </div>
 
             <div className="col-lg-4 col-md-12">
               <div className="listings-sidebar">
                 <div className="listings-widget book_listings">
-                  {/* <h3>Send Offer</h3> */}
                   <a href="#" className="default-btn">
                     Hire me
                   </a>
-
                 </div>
 
                 <div className="listings-widget listings_contact_details">
-
                   <h3>  <span className="favorite-details" style={{ cursor: 'pointer' }} onClick={() => toggleFavorite()}>  <FontAwesomeIcon icon={faHeart} className="addTo-favorites " style={{ color: isFavoriteVendor ? "red" : "inherit" }} /><span className="ms-5">Add To Favourites</span></span></h3>
-                  {/* <ul>
-                    <li> */}
-
                   <h3>    <span className="chat-details" style={{ cursor: 'pointer' }} onClick={handleChatOpen}>  <FontAwesomeIcon icon={faComment} className="chat " /><span className="ms-5">Connect with me</span></span></h3>
-
-                  {/* </li>  */}
-                  {/* <li>
-                      <i className="bx bx-phone-call"></i>
-                      <a href="tel:+2122791456">(+212) 279-1456</a>
-                    </li> */}
-                  {/* <li>
-                      <i className="bx bx-directions"></i>
-                      <a href="#">Get Directions</a>
-                    </li> 
-                    <li>
-                      <i className="bx bx-map"></i> {vendorDetails.addressInfo.city}, {vendorDetails.addressInfo.country}
-                    </li> */}
-                  {/* </ul> */}
                 </div>
 
 

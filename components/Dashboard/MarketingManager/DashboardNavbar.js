@@ -16,6 +16,7 @@ const DashboardNavbar = ({ isAuthorized, isValidRole }) => {
     const [display, setDisplay] = useState(false);
     const { token } = parseCookies();
     const [listingsData, setListingsData] = useState([]);
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
 
     const [loading, setLoading] = useState(true);
 
@@ -50,7 +51,10 @@ const DashboardNavbar = ({ isAuthorized, isValidRole }) => {
         setDisplay(!display);
     };
 
-    const logOutStatically = () => {
+    const logOutStatically = async () => {
+        
+        if (isLoggingOut) return; // Preventing multiple clicks
+        setIsLoggingOut(true);
 
         toggleProfileNavigation();
         Cookies.set('userRole', '', { expires: 7 })
@@ -64,6 +68,13 @@ const DashboardNavbar = ({ isAuthorized, isValidRole }) => {
         }
 
         updateCallBackUrl("");
+       
+         NavigateToLogin();
+        
+    }
+
+    const NavigateToLogin = () => {
+        setIsLoggingOut(false)
         router.push("/")
     }
 
@@ -134,7 +145,7 @@ const DashboardNavbar = ({ isAuthorized, isValidRole }) => {
                     </li>
 
                     <li className="nav-item">
-                        <Link href="#" className="global-pointer" onClick={logOutStatically}>
+                        <Link href="#" className="global-pointer" onClick={() => {logOutStatically()}}>
                             <span className="icon">
                                 <i className="bx bx-log-out"></i>
                             </span>

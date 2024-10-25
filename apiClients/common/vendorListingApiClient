@@ -1,0 +1,22 @@
+import axios from "axios";
+import { environment } from "../../utils/environments";
+import { API_URL } from "../../utils/apiUrl";
+
+const apiClient = axios.create({
+    baseURL: environment.liveUrl
+})
+
+export const getPaginatedVendors = async (pageNumber, pageSize, searchFilterModel) => {
+    try {
+        const response = await apiClient.post(`${API_URL.getVendorListing}?pageSize=${pageSize}&pageNumber=${pageNumber}`, searchFilterModel)
+            .then(res => {
+                return res;
+            })
+            .catch(err => {
+                throw (err)
+            });
+    }
+    catch (error) {
+
+    }
+}
