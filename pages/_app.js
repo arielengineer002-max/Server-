@@ -21,6 +21,8 @@ import { parseCookies, destroyCookie } from "nookies";
 import { redirectUser } from "../utils/auth";
 import baseUrl from "../utils/baseUrl";
 import axios from "axios";
+import Cookies from 'js-cookie';
+import GlobalPopUp from "../components/Common/GlobalPopUp";
 
 function MyApp({ Component, pageProps }) {
   const [loading, setLoading] = useState(true);
@@ -32,7 +34,9 @@ function MyApp({ Component, pageProps }) {
   return (
     <>
       <Layout>
+        
         <Tap4VendorProvider>
+          <GlobalPopUp body={'<h2>This site is under Construction</h2>'} />
           <Component {...pageProps} />
 
           <Loader loading={loading} />

@@ -7,6 +7,7 @@ const Tap4VendorContext = createContext();
 const Tap4VendorProvider = ({ children }) => {
   const [displaySideMenu, setDisplaySideMenu] = useState(false);
   const [displayAuthModal, setDisplayAuthModal] = useState(false);
+  const [isViewPopup, setIsViewPopup] = useState(false);
   const [activeListing, setActiveListing] = useState("");
   const [pendingListing, setPendingListing] = useState("");
   const [showRegistrationRolePopup, setShowRegistrationRolePopup] = useState(false);
@@ -83,6 +84,10 @@ const Tap4VendorProvider = ({ children }) => {
     setDisplayAuthModal(!displayAuthModal);
   };
 
+  const togglPopup = () => {
+    setIsViewPopup(!isViewPopup);
+  };
+
   const updateCallBackUrl = (url) => {
     setCallBackUrl(url);
   }
@@ -126,7 +131,10 @@ const Tap4VendorProvider = ({ children }) => {
         callBackUrl,
         updateCallBackUrl,
         selectedVendorId,
-        setSelectedVendorId
+        setSelectedVendorId,
+        togglPopup,
+        setIsViewPopup,
+        isViewPopup
       }}
     >
       {children}

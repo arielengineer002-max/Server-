@@ -14,7 +14,7 @@ const VendorDetailsPage = ({ isAuthorized, isValidRole }) => {
   const { displayAuthModal, toggleAuthModal, updateCallBackUrl } = useContext(Tap4VendorContext);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  /* useEffect(() => {
     console.log('isValidRole in details', isValidRole);
     console.log('isAuthorized in details', isAuthorized);
 
@@ -41,7 +41,7 @@ const VendorDetailsPage = ({ isAuthorized, isValidRole }) => {
       router.push("/");
 
     }
-  }, [isAuthorized, isValidRole, loading]);
+  }, [isAuthorized, isValidRole, loading]); */
 
   // Return null if not authorized or loading
   // if (loading || !isAuthorized || !isValidRole) {

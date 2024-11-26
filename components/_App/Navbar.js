@@ -23,6 +23,7 @@ const Navbar = ({ }) => {
     updateCallBackUrl,
     setUserRole,
     userRole,
+    isViewPopup,
     toggleProfileNavigation
   } = useContext(Tap4VendorContext);
 
@@ -37,6 +38,7 @@ const Navbar = ({ }) => {
   useEffect(() => {
     // This effect runs on mount and updates the state once
     setShowProfileNavigation(showProfileNavigationCookie);
+    
   }, [showProfileNavigationCookie]);
 
   // Sticky menu
@@ -100,7 +102,17 @@ const Navbar = ({ }) => {
 
   return (
     <>
-      <div className={displayAuthModal ? "body_overlay open" : "body_overlay"}></div>
+      <div className={(displayAuthModal || isViewPopup) ? "body_overlay open" : "body_overlay"}></div>
+      <div className="navbar-area">
+        <div className="miran-responsive-navs" style={{backgroundColor:"#000"}}>
+          <div className="container">
+            <div className="miran-responsive-menu text-center">
+            <strong style={{color:"#fff"}}>This site is under construction</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div className={sticky ? "is-sticky navbar-area" : "navbar-area"}>
         <div className="miran-responsive-nav">
           <div className="container">
