@@ -107,7 +107,7 @@ const Navbar = ({ }) => {
         <div className="miran-responsive-navs" style={{backgroundColor:"#000"}}>
           <div className="container">
             <div className="miran-responsive-menu text-center">
-            <strong style={{color:"#fff"}}>This site is under construction</strong>
+            <strong style={{color:"#fff"}}>Please note : This website is in pre-launch status and it is not live yet.</strong>
             </div>
           </div>
         </div>

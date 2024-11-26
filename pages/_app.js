@@ -36,7 +36,7 @@ function MyApp({ Component, pageProps }) {
       <Layout>
         
         <Tap4VendorProvider>
-          <GlobalPopUp body={'<h2>This site is under Construction</h2>'} />
+          <GlobalPopUp body={'Please note : This website is in pre-launch status and it is not live yet'} />
           <Component {...pageProps} />
 
           <Loader loading={loading} />
