@@ -1,20 +1,57 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 interface SidebarProps {
   onFilterChange: (criteria: (prev: any) => any) => void;
 }
 
+interface VendorType {
+  id: string;
+  name: string;
+}
+
 const Sidebar: React.FC<SidebarProps> = ({ onFilterChange }) => {
+  const [vendorTypes, setVendorTypes] = useState<VendorType[]>([]);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
-  const [distance, setDistance] = useState(100);
+  const [distance, setDistance] = useState<number>(100);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const milesToMeters = (miles) => miles * 1609.34;
+  useEffect(() => {
+    const fetchVendorTypes = async () => {
+      setLoading(true);
+      setError(null);
 
-  // Convert meters to miles for display
-  const metersToMiles = (meters) => meters / 1609.34;
+      try {
+        const response = await fetch("https://stg-tap4vendor.azurewebsites.net/api/v1/Global/getVendorType");
+        if (!response.ok) {
+          throw new Error("Failed to fetch vendor types");
+        }
 
-  const handleChange = (event) => {
-    setDistance(event.target.value);
+        const result = await response.json();
+        console.log("API response data:", result);
+
+        if (result.responseMessage.isSuccessStatusCode) {
+          setVendorTypes(result.data.map((vendor: any) => ({ id: vendor.id, name: vendor.name })));
+        } else {
+          throw new Error(result.responseMessage.reasonPhrase);
+        }
+      } catch (error) {
+        setError(error.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchVendorTypes();
+  }, []);
+
+  const milesToMeters = (miles: number) => miles * 1609.34;
+
+  const metersToMiles = (meters: number) => meters / 1609.34;
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = parseFloat(event.target.value);
+    setDistance(value);
     requestLocation();
   };
 
@@ -23,7 +60,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onFilterChange }) => {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const { latitude, longitude } = position.coords;
-         // setLocation({ latitude, longitude });
+          // setLocation({ latitude, longitude });
           console.log("Current location:", { latitude, longitude });
         },
         (error) => {
@@ -39,50 +76,48 @@ const Sidebar: React.FC<SidebarProps> = ({ onFilterChange }) => {
     }
   };
 
-  const handleCheckboxChange = (type: string) => {
+  const handleCheckboxChange = (typeId: string) => {
     setSelectedTypes((prevSelected) => {
-      const updatedSelected = prevSelected.includes(type)
-        ? prevSelected.filter((t) => t !== type) 
-        : [...prevSelected, type]; 
-
+      const updatedSelected = prevSelected.includes(typeId)
+        ? prevSelected.filter((id) => id !== typeId)
+        : [...prevSelected, typeId];
 
       onFilterChange((prevCriteria) => ({
         ...prevCriteria,
-        vendorTypes: updatedSelected 
+        vendorTypeIds: updatedSelected,
       }));
 
       return updatedSelected;
     });
+    
   };
-
+  
   return (
     <aside className="listings-widget-area">
       <p className="mb-4">
-      <i className="fas fa-filter me-2"></i>Filter by:
-</p>
+        <i className="fas fa-filter me-2"></i>Filter by:
+      </p>
 
-     
       <section className="widget widget_features">
-
-    
         <h4 className="widget-title">Vendor Type</h4>
-
-        <ul>
-          {["Farmer", "Retailer", "Wholesaler", "Distributor"].map((type, index) => (
-            <li key={index}>
-              <input
-                id={`categories${index + 1}`}
-                type="checkbox"
-                checked={selectedTypes.includes(type)}
-                onChange={() => handleCheckboxChange(type)}
-              />
-              <label htmlFor={`categories${index + 1}`}>{type}</label>
-            </li>
-          ))}
-        </ul>
+        {loading && <p>Loading...</p>}
+        {error && <p>Error: {error}</p>}
+        {!loading && !error && (
+          <ul>
+            {vendorTypes.map((type) => (
+              <li key={type.id}>
+                <input
+                  id={`categories${type.id}`}
+                  type="checkbox"
+                  checked={selectedTypes.includes(type.id)}
+                  onChange={() => handleCheckboxChange(type.id)}
+                />
+                <label htmlFor={`categories${type.id}`}>{type.name}</label>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
-
-     
     </aside>
   );
 };

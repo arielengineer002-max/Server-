@@ -122,15 +122,16 @@ img {
 p {
   color: var(--optionalColor);
   font-size: var(--fontSize);
-  margin-bottom: 15px;
+  margin-bottom: 1px;
   line-height: 1.8;
+  margin-right: 85px;
 }
 p:last-child {
   margin-bottom: 0;
 }
 
 .ptb-100 {
-  padding-top: 100px;
+  padding-top: 15px;
   padding-bottom: 100px;
 }
 
@@ -1545,7 +1546,7 @@ Main Banner Area CSS
 .second-banner-wrapper-area{
   padding-top: 40px;
   padding-bottom: 50px;
-  background-image: url(/images/Cover1.jpg);
+  background-image: url(/images/cover_12.jpeg);
   background-position: top 23% center;
   background-size: cover;
   height: 340px;
@@ -1556,7 +1557,7 @@ Main Banner Area CSS
 {
   padding-top: 40px;
   padding-bottom: 50px;
-  background-image: url(/images/cover3.jpg);
+  background-image: url(/images/cover_11.jpg);
   background-position: top 23% center;
   background-size: cover;
   height: 340px;
@@ -3360,6 +3361,7 @@ Listings Details Area CSS
 .listings-details-desc p {
   margin-top: -5px;
   margin-bottom: 18px;
+  
 }
 .listings-details-desc p:last-child {
   margin-bottom: 0;
@@ -13299,9 +13301,11 @@ textarea {
 
 .favorite-details{
 padding-right:45px;
+margin-left: 29px;
 }
 .chat-details{
-  padding-right:45px;
+  padding-right:25px;
+  margin-left: 27px;
 }
 
 
@@ -13480,3 +13484,97 @@ padding-right:45px;
   --fontSize: 13px;
 }
 }
+/* styles/QuantityInput.css */
+
+.quantity-input {
+  display: flex;
+  align-items: center;
+}
+
+.quantity-input button {
+  background-color: #f0f0f0;
+  border: 1px solid #ccc;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.quantity-input input {
+  width: 50px;
+  text-align: center;
+  margin: 0 5px;
+  padding: 5px;
+  border: 1px solid #ccc;
+}
+.product-actions {
+  display: flex; 
+  flex-direction: row; 
+  justify-content:space-around; 
+  align-items: center; 
+}
+
+.category-container {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.category-filter {
+  margin-right: 10px;
+  display: flex;
+  align-items: center;
+  margin-right: 120px;
+}
+
+.category-filter input[type="checkbox"] {
+  display: none;
+}
+
+.category-filter input[type="checkbox"] + label {
+  position: relative;
+  padding-left: 30px; 
+  cursor: pointer;
+}
+
+.category-filter input[type="checkbox"] + label:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px; 
+  height: 30px;
+  border: 2px solid #ccc;
+  border-radius: 50%;
+  background-color: #fff;
+  transition: background-color 0.3s, border-color 0.3s;
+}
+.category-filter label {
+  color: gray; 
+  font-size: 16px; 
+  font-weight: 600; 
+}
+
+.category-filter input[type="checkbox"]:checked + label:before {
+  border-color: #56f0f0; 
+  background-color: #56f0f0; 
+}
+
+.category-filter input[type="checkbox"]:checked + label:after {
+  content: "✔"; 
+  position: absolute;
+  left: 8px; 
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: white; 
+}
+
+
+.product-cart{
+  margin-left: 80px;
+
+}
+.product-cart-2{
+  margin-left: 80px;
+}
+
+

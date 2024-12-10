@@ -14,12 +14,14 @@ const VerticalListingsLeftSidebar = () => {
   const [filterCriteria, setFilterCriteria] = useState({
     title: "",
     location: "",
+    getState:"",
     category: "Select Category",
     vendorTypes: []
   });
 
   const handleFilterChange = (newCriteria) => {
     setFilterCriteria(newCriteria);
+    // console.log(newCriteria,"test ")
   };
 //   useEffect(() => {
 //     console.log('Show Navi', showProfileNavigation)
@@ -27,6 +29,8 @@ const VerticalListingsLeftSidebar = () => {
 //         toggleProfileNavigation();
 //     }
 // }, []); 
+
+
 
   return (
     <>

@@ -1,70 +1,118 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
-import Select from "react-select";
-import { City, State } from "country-state-city";
+import axios from 'axios';
+import Select from 'react-select';
+import { GET_CATEGORIES_ENDPOINT, GET_STATES_CITIES_ENDPOINT, GET_STATES_CITIES_BY_STATE_ENDPOINT } from "../../utils/ApiEndpoint";
+import { BASE_URL } from "../../utils/ApiEndpoint";
 
 const VendorListingFilters = ({ onFilterChange }) => {
   const router = useRouter();
+  const [product, setProduct] = useState("");
   const [title, setTitle] = useState("");
-  const [location, setLocation] = useState("");
-  const [category, setCategory] = useState("");
-  const [selectedState, setSelectedState] = useState(null);
-  const [filteredCities, setFilteredCities] = useState([]);
+  const [location, setLocation] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategories, setSelectedCategories] = useState([]);
   const [states, setStates] = useState([]);
+  const [cities, setCities] = useState([]);
+  const [selectedStateId, setSelectedStateId] = useState(null);
   const [showFilters, setShowFilters] = useState(false);
-  const [distance, setDistance] = useState(0);
+  const [distance, setDistance] = useState(""); // Start with blank input
+  const [validationMessage, setValidationMessage] = useState("");
 
   useEffect(() => {
-    const usStates = State.getStatesOfCountry("US");
-    setStates(usStates.map(state => ({
-      value: state.isoCode,
-      label: state.name,
-    })));
+    const fetchCategories = async () => {
+      try {
+        const response = await axios.get(`${BASE_URL}${GET_CATEGORIES_ENDPOINT}`);
+        setCategories(response.data.data);
+      } catch (error) {
+        console.error("Error fetching categories:", error);
+      }
+    };
+
+    const fetchStates = async () => {
+      try {
+        const response = await axios.get(`${BASE_URL}${GET_STATES_CITIES_ENDPOINT}`);
+        setStates(response.data.data);
+      } catch (error) {
+        console.error("Error fetching states:", error);
+      }
+    };
+
+    fetchCategories();
+    fetchStates();
+    resetFilters();
   }, []);
 
-  const handleStateChange = (selectedOption) => {
-    setSelectedState(selectedOption);
-    setLocation("");
+  const handleStateChange = async (selectedOption) => {
+    setSelectedStateId(selectedOption);
+    setLocation(null);
+
     if (selectedOption) {
-      const citiesInState = City.getCitiesOfState("US", selectedOption.value);
-      setFilteredCities(citiesInState.map(city => ({
-        value: city.name,
-        label: city.name,
-      })));
+      try {
+        const response = await axios.get(`${BASE_URL}${GET_STATES_CITIES_BY_STATE_ENDPOINT}?stateId=${selectedOption.value}`);
+        setCities(response.data.data);
+      } catch (error) {
+        console.error("Error fetching cities:", error);
+      }
     } else {
-      setFilteredCities([]);
+      setCities([]);
     }
   };
 
   const handleCityChange = (selectedOption) => {
-    setLocation(selectedOption ? selectedOption.value : "");
+    setLocation(selectedOption);
+    setValidationMessage("");
   };
 
-  const submitHandler = (e) => {
-    e.preventDefault();
-    onFilterChange({ title, location, category, distance });
+  const handleDistanceChange = (event) => {
+    const value = event.target.value;
+    if (value === "" || /^[0-9]*$/.test(value)) {
+      setDistance(value); // Allow only numeric values or empty string
+    }
   };
 
-  const milesToMeters = (miles) => miles * 1609.34;
-
-  // Convert meters to miles for display
-  const metersToMiles = (meters) => meters / 1609.34;
-
-  const handleChange = (event) => {
-    setDistance(event.target.value);
-    requestLocation();
+  const incrementDistance = () => {
+    setDistance((prev) => (prev === "" ? 1 : Number(prev) + 1)); // If it's empty, start at 1
   };
 
-  const requestLocation = () => {
+  const decrementDistance = () => {
+    if (distance !== "" && Number(distance) > 0) {
+      setDistance((prev) => Number(prev) - 1);
+    }
+  };
+
+  const applyFilters = () => {
+    // Validation: Don't select distance meter with state & cities
+    if ((selectedStateId || location) && distance !== "") {
+      setValidationMessage("Don't select distance meter with state & cities");
+      return;
+    }
+
+    // Validation: Ensure both state and city are selected, but only show message if one is selected
+    if ((selectedStateId && !location) || (!selectedStateId && location)) {
+      setValidationMessage("Please select both state and city dropdowns");
+      return;
+    }
+
+    setValidationMessage("");
+
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const { latitude, longitude } = position.coords;
-          // setLocation({ latitude, longitude });
           console.log("Current location:", { latitude, longitude });
+
+          onFilterChange({
+            title,
+            location: location ? location.label : "",
+            categories: selectedCategories.map(category => category.value),
+            distance,
+            latitude,
+            longitude,
+          });
         },
         (error) => {
-
+          console.error("Error getting location:", error);
         }
       );
     } else {
@@ -73,25 +121,18 @@ const VendorListingFilters = ({ onFilterChange }) => {
   };
 
   const resetFilters = () => {
-    setSelectedState(null);
-    setLocation("");
-    setCategory("");
-    setFilteredCities([]);
+    setSelectedStateId(null);
+    setLocation(null);
+    setSelectedCategories([]);
+    setCities([]);
     setTitle("");
+    setProduct("");
+    setDistance(""); // Reset distance to blank
 
-    setDistance("0.00");
-
-    // Call onFilterChange with empty values to reset the list
-    onFilterChange({ title: "", location: "", category: "", distance: 100 });
-  };
-
-  const applyFilters = () => {
-    onFilterChange({ title, location, category, distance });
-    // Keep the filter panel open
+    onFilterChange({ title: "", location: "", categories: [], distance: 0 });
   };
 
   const clearShownFilters = () => {
-    // Do not clear the fields; just hide the filter panel
     setShowFilters(false);
   };
 
@@ -99,7 +140,7 @@ const VendorListingFilters = ({ onFilterChange }) => {
     <div className="page-title-bg py-4">
       <div className="container">
         <h2 className="text-center mb-4">Find Vendors</h2>
-        <form onSubmit={submitHandler} className="mb-3">
+        <form onSubmit={(e) => e.preventDefault()} className="mb-3">
           <div className="row g-3 align-items-center">
             <div className="col-lg-5 col-md-6">
               <div className="form-group">
@@ -119,36 +160,22 @@ const VendorListingFilters = ({ onFilterChange }) => {
 
             <div className="col-lg-5 col-md-6 p-0">
               <div className="form-group category-select pagebanner-select-custom">
-                <select
-                  className="banner-form-select-pagebanner"
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                >
-                  <option>Select Category</option>
-                  <option>Flowers</option>
-                  <option>Arts & Crafts</option>
-                  <option>Agri. By-Products</option>
-                  <option>Grains/Cereals/Seeds</option>
-                  <option>Miscellaneous</option>
-                  <option>Vegetables & Herbs</option>
-                  <option>Fruit</option>
-                  <option>Berries</option>
-                  <option>Nuts</option>
-                  <option>Ready to Eat Food & Beverages (Concession)</option>
-                  <option>Processed Food & Beverage</option>
-                  <option>Nursery Stock</option>
-                  <option>Protein Foods</option>
-                  <option>Dairy</option>
-                  <option>Bakery Items</option>
-                </select>
+                <Select
+                  className="react-select-container"
+                  classNamePrefix="react-select"
+                  options={categories.map(cat => ({ value: cat.id, label: cat.name }))}
+                  value={selectedCategories}
+                  onChange={setSelectedCategories}
+                  placeholder="Select Category"
+                  isMulti
+                />
               </div>
             </div>
 
             <div className="col-lg-2 col-md-6">
               <div className="submit-btn">
-                <button type="submit" className="btn btn-primary w-100">Search Now</button>
+                <button type="submit" className="btn btn-primary w-100" onClick={applyFilters}>Search Now</button>
               </div>
-
             </div>
           </div>
         </form>
@@ -167,12 +194,12 @@ const VendorListingFilters = ({ onFilterChange }) => {
               <div className="col-lg-3 col-md-6 mt-5 ms-5">
                 <div className="form-group">
                   <Select
-                    options={states}
-                    className="form-control-select"
+                    className="react-select-container"
+                    classNamePrefix="react-select"
+                    options={states.map(state => ({ value: state.id, label: state.name }))}
+                    value={selectedStateId}
                     onChange={handleStateChange}
-                    placeholder="Select or type state"
-                    isClearable
-                    value={selectedState}
+                    placeholder="Select State"
                   />
                 </div>
               </div>
@@ -180,32 +207,37 @@ const VendorListingFilters = ({ onFilterChange }) => {
               <div className="col-lg-3 col-md-6 mt-5">
                 <div className="form-group">
                   <Select
-                    options={filteredCities}
-                    className="form-control-select"
+                    className="react-select-container"
+                    classNamePrefix="react-select"
+                    options={cities.map(city => ({ value: city.name, label: city.name }))}
+                    value={location}
                     onChange={handleCityChange}
-                    placeholder="Select or type city"
-                    isClearable
-                    value={filteredCities.find(city => city.value === location) || null}
+                    placeholder="Select City"
                   />
+                  {validationMessage && (
+                    <p className="text-danger mt-1">{validationMessage}</p>
+                  )}
                 </div>
               </div>
-
-
 
               <div className="col-lg-3 col-md-6">
                 <div className="form-group">
                   <p>
-                    Distance: {(distance)} miles
+                    Distance
                   </p>
-                  <input
-                    type="range"
-                    min={0}
-                    max={16093}
-                    value={distance}
-                    onChange={(e) => handleChange(e)}
-                    style={{ width: "100%" }}
-                    className="distance-slider"
-                  />
+                  <div className="d-flex align-items-center">
+                    <button type="button" onClick={decrementDistance} className="btn btn-outline-secondary">-</button>
+                    <input
+                      type="text"
+                      value={distance}
+                      onChange={handleDistanceChange}
+                      className="form-control"
+                      style={{ width: "80px" }}
+                      pattern="[0-9]*"
+                      inputMode="numeric"
+                    />
+                    <button type="button" onClick={incrementDistance} className="btn btn-outline-secondary">+</button>
+                  </div>
                 </div>
               </div>
 
@@ -220,7 +252,6 @@ const VendorListingFilters = ({ onFilterChange }) => {
                   Apply Filters
                 </button>
               </div>
-
             </div>
           )}
         </div>
