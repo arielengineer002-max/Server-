@@ -123,7 +123,7 @@ p {
   color: var(--optionalColor);
   font-size: var(--fontSize);
   margin-bottom: 1px;
-  line-height: 1.8;
+  line-height: 1.5;
   margin-right: 85px;
 }
 p:last-child {
@@ -2542,15 +2542,16 @@ Listings Area CSS
 .single-listings-item .listings-content {
   padding: 10px 10px;
 }
-.single-listings-item .listings-content .status {
+.single-listings-item .listings-content .status, .single-listings-item .listings-image .status{
   display: inline-block;
   color: var(--whiteColor);
-  margin-bottom: 15px;
   background-color: var(--mainColor);
   border-radius: 30px;
   padding: 4px 12px;
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 13px;
+  letter-spacing: 0.2px;
 }
 .single-listings-item .listings-content .status i {
   position: relative;
@@ -2562,7 +2563,7 @@ Listings Area CSS
 }
 .single-listings-item .listings-content h3 {
   margin-bottom: 12px;
-  font-size: 15px;
+  font-size: 18px;
 }
 .single-listings-item .listings-content .rating i {
   color: #efc02f;
@@ -2597,9 +2598,9 @@ Listings Area CSS
   list-style-type: none;
   border-top: 1px solid #f4f4f4;
   margin-bottom: 0;
-  margin-top: 15px;
+  margin-top: 12px;
   padding-left: 0;
-  padding-top: 15px;
+  padding-top: 12px;
 }
 .single-listings-item .listings-content .listings-meta li {
   display: inline-block;
@@ -2612,12 +2613,13 @@ Listings Area CSS
   color: var(--optionalColor);
   display: inline-block;
 }
-.single-listings-item .listings-content .listings-meta li i {
+.single-listings-item .listings-content .listings-meta li i, .product_category i {
   font-weight: normal;
   color: var(--mainColor);
   margin-right: 2px;
   width: 28px;
   height: 28px;
+  min-width: 28px;
   text-align: center;
   display: inline-block;
   line-height: 28px;
@@ -2625,7 +2627,7 @@ Listings Area CSS
   border-radius: 50%;
   transition: var(--transition);
 }
-.single-listings-item .listings-content .listings-meta li:hover i {
+.single-listings-item .listings-content .listings-meta li:hover i, .product_category i:hover {
   background-color: var(--mainColor);
   color: var(--whiteColor);
 }
@@ -3808,18 +3810,19 @@ Listings Details Area CSS
   margin-top: 60px;
 }
 .listings-sidebar .listings-widget {
-  margin-bottom: 30px;
+  margin-bottom: 20px;
   background-color: #fbfbfb;
   border: 1px solid #e0e0e0;
   border-radius: 5px;
-  padding: 30px;
+  padding: 20px;
 }
 .listings-sidebar .listings-widget:last-child {
   margin-bottom: 0;
 }
 .listings-sidebar .listings-widget h3 {
-  font-size: 20px;
-  margin-bottom: 25px;
+  font-size: 18px;
+  margin-bottom: 0px;
+  font-weight: 600;
 }
 .listings-sidebar .book_listings .default-btn {
   display: block;
@@ -6748,6 +6751,8 @@ Page Title Area CSS
   text-align: center;
   padding-top: 80px;
   padding-bottom: 80px;
+  position: relative;
+  z-index: 9;
 }
 .page-title-bg h2 {
   margin-bottom: 0;
@@ -6758,10 +6763,10 @@ Page Title Area CSS
   background-color: var(--whiteColor);
   box-shadow: 5px 5px #30eded;
   border-radius: 5px;
-  max-width: 900px;
+  max-width: 950px;
   z-index: 2;
-  padding-left: 20px;
-  padding-right: 12px;
+  padding-left: 10px;
+  padding-right: 10px;
   margin-left: auto;
   margin-top: 30px;
   margin-right: auto;
@@ -6770,35 +6775,35 @@ Page Title Area CSS
   margin: 0;
   position: relative;
   border-right: 1px solid #30eded;
-  margin-left: 12px;
-  
+  margin-left: 5px;  
 }
 .page-title-bg form .form-group label {
   margin-bottom: 0;
   position: absolute;
   left: 0;
-  top: 19px;
+  top: 22px;
   line-height: 1;
-  font-size: 23px;
+  font-size: 22px;
   color: #646464;
   z-index: 2;
 }
 .page-title-bg form .form-group.category-select {
   border-right: none;
-  padding-right: 20px;
+  padding-right: 8px;
+  margin-left: 0;
 }
 .page-title-bg form .form-group .form-control {
   border: none !important;
   color: var(--blackColor);
   box-shadow: unset !important;
   background-color: transparent !important;
-  height: 60px;
-  line-height: 60px;
+  height: 65px;
+  line-height: 65px;
   font-size: var(--fontSize);
   font-weight: 400;
   padding-top: 2px;
   padding-bottom: 0;
-  padding-left: 24px;
+  padding-left: 30px;
   padding-right: 2px;
   
 }
@@ -12774,7 +12779,7 @@ Preloader Area CSS
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: var(--whiteColor);
+  background-color: rgb(255 255 255 / 40%);
   z-index: 999999;
   width: 100%;
   height: 100%;
@@ -12784,6 +12789,7 @@ Preloader Area CSS
   height: 100px;
   box-sizing: border-box;
   margin: auto;
+  background: none;
 }
 .preloader .preloader span {
   position: absolute;
@@ -12981,11 +12987,12 @@ Preloader Area CSS
   border-radius: 8px; /* Rounded corners */
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
   padding: 10px; /* Inner padding */
-  margin: 10px; /* Margin between cards */
-  flex: 1 1 calc(33% - 20px); /* Three cards per row with some space */
+  margin: 10px;
   transition: transform 0.2s; /* Smooth transform effect */
   text-align: center; /* Center text */
-  
+  width: calc(50% - 16px);
+  margin: 8px;
+  text-align: left;
 }
 
 .product-card:hover {
@@ -13234,11 +13241,10 @@ textarea {
 }
 
 .addTo-favorites {
- 
   cursor: pointer;
-  font-size: 25px; /* Adjust size */
-  color: red; /* Change color */
-  margin-right: 5px;
+  font-size: 22px;
+  margin: 0px;
+  color: red;
 }
 
 .addTo-favorites:hover {
@@ -13258,9 +13264,8 @@ textarea {
 .chat
 {
   cursor: pointer;
-  font-size: 25px; /* Adjust size */
+  font-size: 22px; /* Adjust size */
   color: aqua; /* Change color */
-  margin-right: 5px;
 }
 
 .chat:hover{
@@ -13298,17 +13303,18 @@ textarea {
   font-size: 20px;
   cursor: pointer;
 }
-
-.favorite-details{
-padding-right:45px;
-margin-left: 29px;
+.chat-details, .favorite-details  {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 13px;
 }
 .chat-details{
-  padding-right:25px;
-  margin-left: 27px;
+  margin: 0px;
 }
-
-
+.listings-sidebar .listings-widget:last-child h3 {
+  margin-bottom: 12px;
+}
 .distance-slider {
   -webkit-appearance: none; /* Override default CSS styles */
   width: 100%;
@@ -13472,13 +13478,6 @@ margin-left: 29px;
   margin-right: 1%; 
 }
 
-@media (max-width:1199px) and (min-width:992px){
-  .single-listings-item .listings-content h3 {
-    min-height: 36px;
-}
-
-}
-
 @media (max-width:1199px) {
   :root {
   --fontSize: 13px;
@@ -13576,5 +13575,164 @@ margin-left: 29px;
 .product-cart-2{
   margin-left: 80px;
 }
-
-
+#pricing {
+  display: flex;
+  margin: -5px -8px 0;
+  flex-wrap: wrap;
+}
+#pricing .product-card {
+  width: calc(50% - 16px);
+  margin: 8px;
+  text-align: left;
+}
+.product-card .swiper-slide {
+  height: auto;
+}
+#pricing .product-card img {
+  width: 100%;
+  padding: 0px;
+  height: 250px;
+  min-height: 250px;
+}
+#pricing .product-card .swiper-button-prev:after, #pricing .product-card .swiper-button-next:after {
+  font-size: 26px;
+  font-weight: 600;
+}
+.product-card h4 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.product-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: normal;
+}
+.product-card .product-image {
+  border: 1px solid rgb(238 238 238 / 60%);
+  border-radius: 3px;
+  margin-bottom: 10px;
+  background: rgb(238 238 238 / 35%);
+}
+.page-title-bg .row.g-3 {
+  margin-top: 0;
+}
+.page-title-bg .row.g-3 > div {
+  margin-top: 0px;
+}
+.category-select {
+  z-index: 9;
+}
+.category-select .react-select__control {
+  border: none !important;
+  text-align: left;
+  box-shadow: none !important;
+}
+.category-select .react-select__indicator-separator {
+  display: none;
+}
+.category-select .react-select-container .react-select__dropdown-indicator, .category-select .react-select-container .react-select__clear-indicator {
+  padding: 3px;
+}
+.category-select .react-select-container .react-select__multi-value {
+  margin: 1px;
+}
+.category-select .react-select-container .react-select__multi-value .react-select__multi-value__label {
+  padding: 2px 2px 2px 4px;
+  line-height: 11px;
+  font-size: 11.2px;
+}
+.category-select .react-select-container .react-select__multi-value .react-select__multi-value__remove {
+  padding-left: 1px;
+  padding-right: 1px;
+}
+.category-select .react-select-container .react-select__multi-value .react-select__multi-value__remove svg {
+  height: 13px;
+  width: 13px;
+}
+.category-select .react-select-container .react-select__input-container {
+  margin: 1px;
+  font-size: 12px;
+  padding: 0px;
+  line-height: 17px;
+}
+.category-select .react-select-container .react-select__value-container {
+  padding-left: 0px;
+  padding-right: 0px;
+}
+.product_info {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  margin-top: 6px;
+}
+.product_info > div {
+  width: calc(50% - 2.5px);
+  line-height: normal;
+}
+.product_info strong {
+  font-weight: 600;
+  padding-right: 5px;
+}
+.listings-sidebar .listings-widget .info {
+  margin-bottom: 5px;
+}
+.listings-sidebar .listings-widget .info li:not(:last-child) {
+  margin-bottom: 3px;
+}
+.listings-sidebar .listings-widget .info li i.bx {
+  vertical-align: middle;
+}
+.react-select-container .react-select__control {
+  text-align: left;
+}
+.h_38 {
+  height: 38px !important;
+}
+.max_w_950 {
+  max-width: 950px;
+  margin: 0 auto;
+}
+.react-select__menu *{
+  text-align: left !important;
+}
+.react-select__menu > div{
+  padding: 0px !important;
+}
+.single-listings-item .listings-content p {
+  margin-right: 0px;
+}
+.product_category {
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  display: flex;
+  gap: 5px;
+  line-height: normal;
+  align-items: center;
+}
+.product_category i {
+  font-weight: 700;
+}
+.product_category .d-flex {
+  row-gap: 2px;
+  column-gap: 6px;
+}
+.product_category .d-flex span:not(:last-child):after {
+  content: ',';
+  margin-left: 1px;
+}
+.vendor_name {
+  font-weight: 600;
+  color: #222;
+  margin: 2px 0px 5px;
+  line-height: normal;
+}
+.single-listings-item .listings-image .status {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  z-index: 1;
+}

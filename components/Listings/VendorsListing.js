@@ -126,30 +126,34 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
                           <div className="col-lg-12 p-0">
                             <div className="listings-image">
                               <img src={vendor.photo} alt={vendor.company} />
+                              <span className="status" style={{ backgroundColor: vendor.available ? 'green' : 'red' }}>
+                                  {vendor.available ? 'Available' : 'Not Available'}
+                              </span>
                             </div>
                           </div>
                           <div className="col-lg-12 p-0">
                             <div className="listings-content">
-                              <span className="status" style={{ backgroundColor: vendor.available ? 'green' : 'red' }}>
-                                {vendor.available ? 'Available' : 'Not Available'}
-                              </span>
-                              <div className="d-flex align-items-center justify-content-between">
-                                {isAuthorizedCookie && userRole === Roles.Manager ? (
-                                  <span className="addTo-favourites-container ms-1" onClick={() => toggleFavorite(vendor.id)}>
-                                    <FontAwesomeIcon
-                                      icon={faHeart}
-                                      className="addTo-favorites"
-                                      style={{ color: favoriteVendors[vendor.id] ? "red" : "inherit" }}
-                                    />
+                              <div className="d-flex align-items-center justify-content-between mb-2">
+                              <h3 className="m-0">{vendor.company}</h3>
+                                <div className="d-flex align-items-center justify-content-between">
+                                  {isAuthorizedCookie && userRole === Roles.Manager ? (
+                                    <span className="addTo-favourites-container ms-1" onClick={() => toggleFavorite(vendor.id)}>
+                                      <FontAwesomeIcon
+                                        icon={faHeart}
+                                        className="addTo-favorites"
+                                        style={{ color: favoriteVendors[vendor.id] ? "red" : "inherit" }}
+                                      />
+                                    </span>
+                                  ) : (<span></span>)}
+                                  <span className="chat-container ms-1 d-flex" onClick={() => handleChatOpen(vendor.id)}>
+                                    <FontAwesomeIcon icon={faComment} className="chat" />
                                   </span>
-                                ) : (<span></span>)}
-                                <span className="chat-container ms-5" onClick={() => handleChatOpen(vendor.id)}>
-                                  <FontAwesomeIcon icon={faComment} className="chat" />
-                                </span>
+                                </div>
                               </div>
-                              <h3 className="mt-3">{vendor.company}</h3>
+                              
+                              <p className="vendor_name">Vendor Name</p>
                               <p>{vendor.description}</p>
-                              <div className="d-flex align-items-center justify-content-between">
+                              <div className="d-flex align-items-center justify-content-between mt-1">
                                 <div className="rating">
                                   {[...Array(5)].map((_, index) => {
                                     if (index < vendor.rating) {
@@ -165,8 +169,14 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
                                 </div>
                                 
                               </div>
+                              <div className="product_category">
+                                <i title="Category" class="fa-solid fa-list"></i>
+                                <span className="d-flex flex-wrap">
+                                   <span>Category</span><span>Category 1</span>
+                                </span>
+                              </div>
                               <ul className="listings-meta list-unstyled d-flex flex-wrap">
-                                <li className="d-flex align-items-center me-3 mb-2">
+                                <li className="d-flex align-items-center mb-1">
                                   <i className="flaticon-furniture-and-household"></i>
                                   <span className="ms-2">{vendor.vendorType}</span>
                                   <i className="flaticon-pin ms-3"></i>
@@ -174,7 +184,7 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
                                 </li>
                               </ul>
                             </div>
-                            <div className="d-flex justify-content-center" style={{ marginTop: '20px' }}>
+                            <div className="d-flex justify-content-center" style={{ marginTop: '10px' }}>
                               <Link href={{ pathname: '/vendorDetails', query: { id: vendor.id } }} className="default-btn" onClick={() => updateCallBackUrl(window.location.href)}>
                                 View Details
                               </Link>

@@ -188,10 +188,10 @@ const VendorListingFilters = ({ onFilterChange }) => {
           )}
         </div>
 
-        <div className="d-flex justify-content-center">
+        <div className="d-flex justify-content-center max_w_950">
           {showFilters && (
-            <div className="row g-3 mb-3 ms-5">
-              <div className="col-lg-3 col-md-6 mt-5 ms-5">
+            <div className="row g-3 mb-3 justify-content-center w-100">
+              <div className="col-lg-3 col-md-6 mt-lg-4">
                 <div className="form-group">
                   <Select
                     className="react-select-container"
@@ -204,7 +204,7 @@ const VendorListingFilters = ({ onFilterChange }) => {
                 </div>
               </div>
 
-              <div className="col-lg-3 col-md-6 mt-5">
+              <div className="col-lg-3 col-md-6 mt-lg-4">
                 <div className="form-group">
                   <Select
                     className="react-select-container"
@@ -222,21 +222,21 @@ const VendorListingFilters = ({ onFilterChange }) => {
 
               <div className="col-lg-3 col-md-6">
                 <div className="form-group">
-                  <p>
+                  <p className="m-0 text-start">
                     Distance
                   </p>
                   <div className="d-flex align-items-center">
-                    <button type="button" onClick={decrementDistance} className="btn btn-outline-secondary">-</button>
+                    <button type="button" onClick={decrementDistance} className="btn btn-outline-secondary me-1 h_38">-</button>
                     <input
                       type="text"
                       value={distance}
                       onChange={handleDistanceChange}
-                      className="form-control"
+                      className="form-control h_38"
                       style={{ width: "80px" }}
                       pattern="[0-9]*"
                       inputMode="numeric"
                     />
-                    <button type="button" onClick={incrementDistance} className="btn btn-outline-secondary">+</button>
+                    <button type="button" onClick={incrementDistance} className="btn btn-outline-secondary ms-1 h_38">+</button>
                   </div>
                 </div>
               </div>

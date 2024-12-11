@@ -165,7 +165,7 @@ const VendorDetailsComponent = () => {
         </div>
         <div className="container">
           <div className="row">
-            <div className="col-lg-8 col-md-12">
+            <div className="col-lg-9 col-md-12">
               <div className="listings-details-desc">
                 <h3>{vendorDetails.company}</h3>
                 <p>
@@ -210,14 +210,25 @@ const VendorDetailsComponent = () => {
                       </div>
                       <h4>{product.productName}</h4>
                       <p className="product-cart">{product.description}</p>
-                      <div>
-                        <strong>Varieties available: </strong>
-                        <span>{product.numOfVarieties}</span>
+                      <div className="product_info">
+                        <div>
+                          <strong>Varieties available:</strong>
+                          <span>{product.numOfVarieties}</span>
+                        </div>
+                        <div>
+                          <strong>Months available:</strong>
+                          <span>{product.availability}</span>
+                        </div>
+                        <div>
+                          <strong>Varieties available:</strong>
+                          <span>{product.numOfVarieties}</span>
+                        </div>
+                        <div>
+                          <strong>Months:</strong>
+                          <span>{product.availability}</span>
+                        </div>
                       </div>
-                      <div>
-                        <strong>Months available:</strong>
-                        <p className="product-cart-2">{product.availability}</p>
-                      </div>
+                      
                     </div>
                   ))}
                 </div>
@@ -244,7 +255,7 @@ const VendorDetailsComponent = () => {
                 </div>
               </div>
             </div>
-            <div className="col-lg-4 col-md-12">
+            <div className="col-lg-3 col-md-12">
               <div className="listings-sidebar">
                 <div className="listings-widget book_listings">
                   <a href="#" className="default-btn">
@@ -261,7 +272,7 @@ const VendorDetailsComponent = () => {
                       </span>
                     </span>
                     <span className="chat-details" style={{ cursor: 'pointer' }} onClick={handleChatOpen}>
-                      <FontAwesomeIcon icon={faComment} className="chat-details" />
+                      <FontAwesomeIcon icon={faComment} className="chat" />
                       <span className="chat-txt">Chat Now</span>
                     </span>
                   </h3>
