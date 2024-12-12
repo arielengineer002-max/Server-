@@ -1,10 +1,10 @@
 import Link from "next/link";
-import NavbarThree from "../../../components/_App/NavbarThree";
-import DashboardNavbar from "../../../components/Dashboard/DashboardNavbar";
-import Features from "../../../components/Dashboard/Features";
-import RecentActivities from "../../../components/Dashboard/RecentActivities";
-import Invoices from "../../../components/Dashboard/Invoices";
-import Footer from "../../../components/_App/Footer";
+import NavbarThree from "../../components/_App/NavbarThree";
+import DashboardNavbar from "../../components/Dashboard/DashboardNavbar";
+import Features from "../../components/Dashboard/Features";
+import RecentActivities from "../../components/Dashboard/RecentActivities";
+import Invoices from "../../components/Dashboard/Invoices";
+import Footer from "../../components/_App/Footer";
 
 const Dashboard = () => {
   return (

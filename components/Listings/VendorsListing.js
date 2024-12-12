@@ -9,15 +9,16 @@ import toast from "react-hot-toast";
 import { Roles } from "../../utils/allowedRoles";
 import vendorService from "../../pages/api/services/vendorListingServices";
 import { CircularProgress, Box } from '@mui/material';
+import Loader from "../Shared/Loader";
 
 const VendorsListing = ({ filterCriteria, onFilterChange }) => {
-// filterCritaria holds all the values as object key  that are getting from onFilterChange function 
+  // filterCritaria holds all the values as object key  that are getting from onFilterChange function 
   const vendorRefs = useRef({});
   const [vendorsData, setVendorsData] = useState([]);
   const [totalVendors, setTotalVendors] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(9);
-  const { title = '', location = '', category = [], vendorTypes = [], latitude = 0, longitude = 0 ,distance=0} = filterCriteria ? { ...filterCriteria, distance: parseInt(filterCriteria.distance, 10) } : {};
+  const { title = '', location = '', category = [], vendorTypes = [], latitude = 0, longitude = 0, distance = 0 } = filterCriteria ? { ...filterCriteria, distance: parseInt(filterCriteria.distance, 10) } : {};
   const [filterCriteriaa, setFilterCriteriaa] = useState(filterCriteria?.vendorTypeIds || []);
   const [sortOption, setSortOption] = useState('Default');
   const [favoriteVendors, setFavoriteVendors] = useState({});
@@ -56,7 +57,9 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
   };
 
   const sortedVendors = () => {
+     // Get vendors data or an empty array if vendorsData is not defined
     const vendorsToSort = vendorsData || [];
+    // Check the sort option and sort the vendors accordingly
     if (sortOption === 'a-z') {
       return [...vendorsToSort].sort((a, b) => a.company.localeCompare(b.company));
     } else if (sortOption === 'z-a') {
@@ -77,8 +80,8 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
 
   return (
     <>
-      
-{isChatOpen ? <ChatModal /> : ""}
+
+      {isChatOpen ? <ChatModal /> : ""}
       <div className="listings-area ptb-100">
         <div className="container">
           <div className="row">
@@ -114,9 +117,7 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
 
               {/* Loader display */}
               {loading ? (
-                <Box sx={{ display: 'flex', justifyContent:'flex-start', height: '50vh' }}>
-                  <CircularProgress />
-                </Box>
+                <Loader />
               ) : (
                 <div className="row">
                   {displayedVendors.map((vendor) => (
@@ -127,14 +128,14 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
                             <div className="listings-image">
                               <img src={vendor.photo} alt={vendor.company} />
                               <span className="status" style={{ backgroundColor: vendor.available ? 'green' : 'red' }}>
-                                  {vendor.available ? 'Available' : 'Not Available'}
+                                {vendor.available ? 'Available' : 'Not Available'}
                               </span>
                             </div>
                           </div>
                           <div className="col-lg-12 p-0">
                             <div className="listings-content">
                               <div className="d-flex align-items-center justify-content-between mb-2">
-                              <h3 className="m-0">{vendor.company}</h3>
+                                <h3 className="m-0">{vendor.company}</h3>
                                 <div className="d-flex align-items-center justify-content-between">
                                   {isAuthorizedCookie && userRole === Roles.Manager ? (
                                     <span className="addTo-favourites-container ms-1" onClick={() => toggleFavorite(vendor.id)}>
@@ -150,8 +151,8 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
                                   </span>
                                 </div>
                               </div>
-                              
-                              <p className="vendor_name">Vendor Name</p>
+
+                              <p className="vendor_name">{vendor.firstName} {vendor.lastName}</p>
                               <p>{vendor.description}</p>
                               <div className="d-flex align-items-center justify-content-between mt-1">
                                 <div className="rating">
@@ -164,17 +165,20 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
                                       return <i key={index} className="bx bxs-star"></i>;
                                     }
                                   })}
-                                <span className="ms-2" style={{ color: 'gray', fontSize: 'small', fontWeight: 'bold' }}>({vendor.review})</span>
+                                  <span className="ms-2" style={{ color: 'gray', fontSize: 'small', fontWeight: 'bold' }}>({vendor.review})</span>
 
                                 </div>
-                                
+
                               </div>
                               <div className="product_category">
-                                <i title="Category" class="fa-solid fa-list"></i>
+                                <i title="Category" className="fa-solid fa-list"></i>
                                 <span className="d-flex flex-wrap">
-                                   <span>Category</span><span>Category 1</span>
+                                  {vendor.category.map((category, index) => (
+                                    <span key={index} className="category-item">{category.name}</span>
+                                  ))}
                                 </span>
                               </div>
+
                               <ul className="listings-meta list-unstyled d-flex flex-wrap">
                                 <li className="d-flex align-items-center mb-1">
                                   <i className="flaticon-furniture-and-household"></i>
@@ -199,16 +203,16 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
 
               {/* Pagination */}
               <div className="col-lg-12 col-md-12">
-  <div className="pagination-area text-center">
-    <button
-      className="prev page-numbers"
-      onClick={() => handlePageChange(currentPage - 1)}
-      disabled={currentPage === 1}
-    >
-      <i className="bx bx-chevrons-left"></i>
-    </button>
-    {/* Remove the current page from the dynamic list */}
-    {/* {Array.from({ length: Math.ceil(totalVendors / pageSize) }, (_, index) => {
+                <div className="pagination-area text-center">
+                  <button
+                    className="prev page-numbers"
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    <i className="bx bx-chevrons-left"></i>
+                  </button>
+                  {/* Remove the current page from the dynamic list */}
+                  {/* {Array.from({ length: Math.ceil(totalVendors / pageSize) }, (_, index) => {
       const pageNumber = index + 1;
       if (pageNumber === currentPage) {
         return null; 
@@ -223,24 +227,24 @@ const VendorsListing = ({ filterCriteria, onFilterChange }) => {
         </button>
       );
     })} */}
-    <span className="page-numbers current" aria-current="page">
-      {currentPage}
-    </span>
-    <button
-      className="next page-numbers"
-      onClick={() => handlePageChange(currentPage + 1)}
-      disabled={currentPage >= Math.ceil(totalVendors / pageSize)}
-    >
-      <i className="bx bx-chevrons-right"></i>
-    </button>
-  </div>
-</div>
+                  <span className="page-numbers current" aria-current="page">
+                    {currentPage}
+                  </span>
+                  <button
+                    className="next page-numbers"
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage >= Math.ceil(totalVendors / pageSize)}
+                  >
+                    <i className="bx bx-chevrons-right"></i>
+                  </button>
+                </div>
+              </div>
 
             </div>
           </div>
         </div>
       </div>
-      </>
+    </>
   );
 };
 

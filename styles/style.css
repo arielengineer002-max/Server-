@@ -3814,7 +3814,17 @@ Listings Details Area CSS
   background-color: #fbfbfb;
   border: 1px solid #e0e0e0;
   border-radius: 5px;
-  padding: 20px;
+  padding: 18px 16px;
+}
+.listings-sidebar .listings-widget .info li {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 14px;
+}
+.listings-sidebar .listings-widget .info li span {
+  word-break: break-word;
+  line-height: normal;
 }
 .listings-sidebar .listings-widget:last-child {
   margin-bottom: 0;
@@ -13736,3 +13746,22 @@ textarea {
   top: 5px;
   z-index: 1;
 }
+.statuss {
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: white;
+  text-transform: capitalize;
+  margin-left: 10px;
+}
+
+.statuss.organic {
+  background-color: green;
+}
+
+.statuss.non-organic {
+  background-color: red;
+}
+
+/* .catagory_product{
+  margin-right: 10px;
+} */

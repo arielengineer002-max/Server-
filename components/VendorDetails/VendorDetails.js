@@ -13,7 +13,7 @@ import { ApiResponseStatus } from "../../utils/apiResponseStatus";
 import { useRouter } from 'next/router';
 import { CircularProgress, Box } from '@mui/material';
 import { getVendorDetails, getFilteredProducts } from '../../pages/api/services/GetVendorDetails';
-
+import Loader from "../Shared/Loader";
 const settings = {
   dots: true,
   infinite: false,
@@ -34,6 +34,7 @@ const VendorDetailsComponent = () => {
 
   const router = useRouter();
   const { id } = router.query;
+  // console.log(id,"changes test company ")
 
   const handleChatOpen = () => {
     openChat();
@@ -67,12 +68,13 @@ const VendorDetailsComponent = () => {
     try {
       const data = await getVendorDetails(vendorId);
       setVendorDetails(data);
-      setCategoryDetails(data.category);
+      setCategoryDetails(data?.category);
+      console.log(data?.category,"test response ")
 
       // Initialize selected categories to be all checked
-      setSelectedCategoryIds(data.category.map(cat => cat.id));
+      setSelectedCategoryIds(data?.category.map(cat => cat.id));
 
-      setFilteredProducts(data.vendorProduct);
+      setFilteredProducts(data?.vendorProduct);
     } catch (error) {
       console.error("Failed to fetch vendor details", error);
     }
@@ -108,18 +110,16 @@ const VendorDetailsComponent = () => {
     setCurrentPage(pageNumber);
   };
 
-  const productsPerPage = 3;
-  const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
-  const currentProducts = filteredProducts.slice(
+  const productsPerPage = 4;
+  const totalPages = Math.ceil(filteredProducts?.length / productsPerPage);
+  const currentProducts = filteredProducts?.slice(
     (currentPage - 1) * productsPerPage,
     currentPage * productsPerPage
   );
 
   if (!vendorDetails) return (
     <div>
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: "center", height: '50vh' }}>
-        <CircularProgress />
-      </Box>
+    <Loader/>
     </div>
   );
 
@@ -211,11 +211,9 @@ const VendorDetailsComponent = () => {
                       <h4>{product.productName}</h4>
                       <p className="product-cart">{product.description}</p>
                       <div className="product_info">
-                        <div>
-                          <strong>Varieties available:</strong>
-                          <span>{product.numOfVarieties}</span>
-                        </div>
-                        <div>
+                      
+                        
+                      <div>
                           <strong>Months available:</strong>
                           <span>{product.availability}</span>
                         </div>
@@ -223,10 +221,17 @@ const VendorDetailsComponent = () => {
                           <strong>Varieties available:</strong>
                           <span>{product.numOfVarieties}</span>
                         </div>
-                        <div>
-                          <strong>Months:</strong>
-                          <span>{product.availability}</span>
+                        <div className="catagory_product">
+                        <strong>Category:</strong>
+                          <span>{product.categoryName}</span>
                         </div>
+                        <div>
+                          
+                          <span className="statuss" style={{ backgroundColor: product.isOrganic ? 'green' : 'red' }}>
+                                  {product.isOrganic ? 'organic' : 'No organic'}
+                              </span>
+                        </div>
+                      
                       </div>
                       
                     </div>
