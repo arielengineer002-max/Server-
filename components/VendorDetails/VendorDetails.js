@@ -1,6 +1,6 @@
+"use client";
+
 import React, { useState, useEffect, useContext } from "react";
-import 'slick-carousel/slick/slick.css';
-import 'slick-carousel/slick/slick-theme.css';
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -13,50 +13,22 @@ import { ApiResponseStatus } from "../../utils/apiResponseStatus";
 import { useRouter } from 'next/router';
 import { CircularProgress, Box } from '@mui/material';
 import { getVendorDetails, getFilteredProducts } from '../../pages/api/services/GetVendorDetails';
-import Loader from "../Shared/Loader";
-const settings = {
-  dots: true,
-  infinite: false,
-  speed: 500,
-  slidesToShow: 3,
-  slidesToScroll: 1,
-  arrows: true,
-};
 
 const VendorDetailsComponent = () => {
-  const { isChatOpen, displayAuthModal, toggleAuthModal, openChat, updateCallBackUrl } = useContext(Tap4VendorContext);
+  const { isChatOpen, displayAuthModal, toggleAuthModal, openChat } = useContext(Tap4VendorContext);
   const [vendorDetails, setVendorDetails] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [isFavoriteVendor, setFavoriteVendor] = useState(false);
   const [categoryDetails, setCategoryDetails] = useState(null);
   const [selectedCategoryIds, setSelectedCategoryIds] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
+  const [totalProducts, setTotalProducts] = useState(0);
 
   const router = useRouter();
   const { id } = router.query;
-  // console.log(id,"changes test company ")
 
-  const handleChatOpen = () => {
-    openChat();
-  };
-
-  const toggleFavorite = async () => {
-    try {
-      const addToFavoriteResponse = await addToFavorites(vendorDetails.vendorBusiness.vendorId);
-      if (addToFavoriteResponse.status === ApiResponseStatus.success) {
-        setFavoriteVendor(!isFavoriteVendor);
-        if (!isFavoriteVendor) {
-          toast.success('Added to favourites.');
-        } else {
-          toast.error("Removed from favorites.");
-        }
-      } else {
-        toast.error('Some error occurred. Please try again.');
-      }
-    } catch (error) {
-      toast.error('Some error occurred. Please try again.');
-    }
-  };
+  const productsPerPage = 4;
+  const totalPages = Math.ceil(totalProducts / productsPerPage);
 
   useEffect(() => {
     if (id) {
@@ -64,19 +36,23 @@ const VendorDetailsComponent = () => {
     }
   }, [id]);
 
+  useEffect(() => {
+    if (displayAuthModal) {
+      toggleAuthModal();
+    }
+  }, [displayAuthModal, toggleAuthModal]);
+
   const fetchVendorDetails = async (vendorId) => {
     try {
       const data = await getVendorDetails(vendorId);
       setVendorDetails(data);
       setCategoryDetails(data?.category);
-      console.log(data?.category,"test response ")
-
-      // Initialize selected categories to be all checked
       setSelectedCategoryIds(data?.category.map(cat => cat.id));
-
       setFilteredProducts(data?.vendorProduct);
+      setTotalProducts(data?.vendorProduct?.length || 0);
     } catch (error) {
       console.error("Failed to fetch vendor details", error);
+      toast.error("Failed to load vendor details");
     }
   };
 
@@ -88,40 +64,75 @@ const VendorDetailsComponent = () => {
       updatedCategoryIds = updatedCategoryIds.filter(id => id !== categoryId);
     }
     setSelectedCategoryIds(updatedCategoryIds);
+    setCurrentPage(1); // Reset to first page when filtering
     await fetchFilteredProducts(updatedCategoryIds);
   };
 
   const fetchFilteredProducts = async (categoryIds) => {
     try {
-      const data = await getFilteredProducts(categoryIds, id);
+      const data = await getFilteredProducts(categoryIds, id, currentPage, productsPerPage);
       setFilteredProducts(data);
+      setTotalProducts(data?.[0]?.totalCount || 0);
     } catch (error) {
       console.error("Failed to fetch filtered products", error);
+      toast.error("Failed to filter products");
     }
   };
 
-  useEffect(() => {
-    if (displayAuthModal) {
-      toggleAuthModal();
+  const handlePageChange = async (pageNumber) => {
+    if (pageNumber >= 1 && pageNumber <= totalPages) {
+      setCurrentPage(pageNumber);
+      await fetchFilteredProducts(selectedCategoryIds);
+      document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, []);
-
-  const handlePageChange = (pageNumber) => {
-    setCurrentPage(pageNumber);
   };
 
-  const productsPerPage = 4;
-  const totalPages = Math.ceil(filteredProducts?.length / productsPerPage);
-  const currentProducts = filteredProducts?.slice(
-    (currentPage - 1) * productsPerPage,
-    currentPage * productsPerPage
-  );
+  const getPageNumbers = () => {
+    const pageNumbers = [];
+    const maxVisiblePages = 5;
+    let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
 
-  if (!vendorDetails) return (
-    <div>
-    <Loader/>
-    </div>
-  );
+    if (endPage - startPage + 1 < maxVisiblePages) {
+      startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      pageNumbers.push(i);
+    }
+    return pageNumbers;
+  };
+
+  // Calculate current products for display
+  const indexOfLastProduct = currentPage * productsPerPage;
+  const indexOfFirstProduct = indexOfLastProduct - productsPerPage;
+  const currentProducts = filteredProducts?.slice(0, productsPerPage) || [];
+
+  const handleChatOpen = () => {
+    openChat();
+  };
+
+  const toggleFavorite = async () => {
+    try {
+      const addToFavoriteResponse = await addToFavorites(vendorDetails.vendorBusiness.vendorId);
+      if (addToFavoriteResponse.status === ApiResponseStatus.success) {
+        setFavoriteVendor(!isFavoriteVendor);
+        toast.success(isFavoriteVendor ? 'Removed from favorites.' : 'Added to favourites.');
+      } else {
+        toast.error('Some error occurred. Please try again.');
+      }
+    } catch (error) {
+      toast.error('Some error occurred. Please try again.');
+    }
+  };
+
+  if (!vendorDetails) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   return (
     <>
@@ -144,7 +155,7 @@ const VendorDetailsComponent = () => {
                     </a>
                   </li>
                   <li className="phone-number">
-                    <a href={vendorDetails.vendorContat.length > 0 ? vendorDetails.vendorContat[0].email : 'N/A'} target="_blank">
+                    <a href={`mailto:${vendorDetails.vendorContat.length > 0 ? vendorDetails.vendorContat[0].email : 'N/A'}`} target="_blank">
                       <i className="bx bx-envelope"></i> {vendorDetails.vendorContat.length > 0 ? vendorDetails.vendorContat[0].email : 'N/A'}
                     </a>
                   </li>
@@ -163,24 +174,30 @@ const VendorDetailsComponent = () => {
             </div>
           </div>
         </div>
+
         <div className="container">
           <div className="row">
+            {/* Main Content Column */}
             <div className="col-lg-9 col-md-12">
               <div className="listings-details-desc">
                 <h3>{vendorDetails.company}</h3>
                 <p>
                   Welcome to {vendorDetails.company} founded by {vendorDetails.firstName} {vendorDetails.lastName}.
-                  We serve a variety of products including {vendorDetails.vendorProduct.map(product => <strong key={product.productName}>{product.productName}</strong>).reduce((prev, curr) => [prev, ', ', curr])}, etc.
+                  We serve a variety of products including {vendorDetails.vendorProduct.map(product => 
+                    <strong key={product.productName}>{product.productName}</strong>
+                  ).reduce((prev, curr) => [prev, ', ', curr])}, etc.
                 </p>
+
+                {/* Categories Section */}
                 <h3>Our Product Categories</h3>
                 <div className="category-container">
-                  {categoryDetails && categoryDetails.map((item, index) => (
+                  {categoryDetails?.map((item, index) => (
                     <div key={index} className="category-filter">
                       <input
                         type="checkbox"
                         id={`category-${index}`}
                         value={item.id}
-                        checked={selectedCategoryIds.includes(item.id)} // Check by default and toggle
+                        checked={selectedCategoryIds.includes(item.id)}
                         onChange={(e) => handleCategoryChange(item.id, e.target.checked)}
                       />
                       <label htmlFor={`category-${index}`}>{item.name}</label>
@@ -188,6 +205,7 @@ const VendorDetailsComponent = () => {
                   ))}
                 </div>
 
+                {/* Products Section */}
                 <h3>Products</h3>
                 <div id="pricing">
                   {currentProducts.map((product, index) => (
@@ -211,9 +229,7 @@ const VendorDetailsComponent = () => {
                       <h4>{product.productName}</h4>
                       <p className="product-cart">{product.description}</p>
                       <div className="product_info">
-                      
-                        
-                      <div>
+                        <div>
                           <strong>Months available:</strong>
                           <span>{product.availability}</span>
                         </div>
@@ -222,45 +238,47 @@ const VendorDetailsComponent = () => {
                           <span>{product.numOfVarieties}</span>
                         </div>
                         <div className="catagory_product">
-                        <strong>Category:</strong>
+                          <strong>Category:</strong>
                           <span>{product.categoryName}</span>
                         </div>
                         <div>
-                          
                           <span className="statuss" style={{ backgroundColor: product.isOrganic ? 'green' : 'red' }}>
-                                  {product.isOrganic ? 'organic' : 'No organic'}
-                              </span>
+                            {product.isOrganic ? 'organic' : 'No organic'}
+                          </span>
                         </div>
-                      
                       </div>
-                      
                     </div>
                   ))}
                 </div>
-                <div className="col-lg-12 col-md-12">
-                  <div className="pagination-area text-center">
-                    <button
-                      className="prev page-numbers"
-                      onClick={() => handlePageChange(currentPage - 1)}
-                      disabled={currentPage === 1}
-                    >
-                      <i className="bx bx-chevrons-left"></i>
+
+                {/* Pagination Section */}
+                {totalPages > 1 && (
+                 <div className="col-lg-12 col-md-12">
+                    <div className="pagination-area text-center">
+                    <button  className="prev page-numbers" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}>
+                    <i className="bx bx-chevrons-left"></i>
                     </button>
-                    <span className="page-numbers current" aria-current="page">
-                      {currentPage}
-                    </span>
-                    <button
-                      className="prev page-numbers"
-                      onClick={() => handlePageChange(currentPage + 1)}
-                      disabled={currentPage === totalPages}
-                    >
-                      <i className="bx bx-chevrons-right"></i>
+                    {getPageNumbers().map((pageNumber) => (
+                      <button
+                      
+                        key={pageNumber}
+                        onClick={() => handlePageChange(pageNumber)}
+                        className={`page-numbers ${currentPage === pageNumber ?  'current' : ''}`}
+                      >
+                        {pageNumber}
+                      </button>
+                    ))}
+                    <button   className="next page-numbers" onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages}>
+                    <i className="bx bx-chevrons-right"></i>
                     </button>
                   </div>
-                </div>
+                  </div>
+                )}
               </div>
             </div>
-            <div className="col-lg-3 col-md-12">
+
+           {/* Sidebar Column */}
+           <div className="col-lg-3 col-md-12">
               <div className="listings-sidebar">
                 <div className="listings-widget book_listings">
                   <a href="#" className="default-btn">
@@ -287,34 +305,39 @@ const VendorDetailsComponent = () => {
                   <h3>Business Info</h3>
                   <ul className="info" style={{ listStyleType: 'none', paddingLeft: 0 }}>
                     <li>
-                      <i className="bx bx-user"></i> <strong> Name </strong> -
+                      <i className="bx bx-user"></i> <strong>Name</strong> -
                       <span>{vendorDetails.firstName} {vendorDetails.lastName}</span>
                     </li>
                     <li>
-                      <i className="bx bx-envelope"></i> <strong> Email </strong>-
-                      <span>{vendorDetails.vendorContat.length > 0 ? vendorDetails.vendorContat[0].email : 'N/A'}</span>
+                      <i className="bx bx-envelope"></i> <strong>Email</strong> -
+                      <span>{vendorDetails.vendorContat?.[0]?.email || 'N/A'}</span>
                     </li>
                     <li>
-                      <i className="bx bx-phone"></i><strong> Phone </strong>-
-                      <span>{vendorDetails.vendorContat.length > 0 ? vendorDetails.vendorContat[0].mobile : 'N/A'}</span>
+                      <i className="bx bx-phone"></i> <strong>Phone</strong> -
+                      <span>{vendorDetails.vendorContat?.[0]?.mobile || 'N/A'}</span>
                     </li>
                     <li>
-                      <i className="flaticon-furniture-and-household"></i> <strong> Category </strong>-
-                      <span>{categoryDetails && categoryDetails?.map((item, index) => (
-                        <span key={index}>{item.name}{index < categoryDetails && categoryDetails.length - 1 ? ', ' : ''}</span>
-                      ))}</span>
+                      <i className="flaticon-furniture-and-household"></i> <strong>Category</strong> -
+                      <span>
+                        {categoryDetails?.map((item, index) => (
+                          <span key={index}>
+                            {item.name}{index < (categoryDetails.length - 1) ? ', ' : ''}
+                          </span>
+                        ))}
+                      </span>
                     </li>
                     <li>
-                      <i className="bx bx-globe"></i><strong> Website </strong> - 
+                      <i className="bx bx-globe"></i> <strong>Website</strong> -
                       <span>{vendorDetails.website}</span>
                     </li>
                     <li>
-                      <i className="bx bx-map"></i><strong> Location </strong> - 
+                      <i className="bx bx-map"></i> <strong>Location</strong> -
                       <span>{vendorDetails.vendorAddress[0].city}, {vendorDetails.vendorAddress[0].country}</span>
                     </li>
                   </ul>
                 </div>
-              </div>
+                
+           </div>
             </div>
           </div>
         </div>

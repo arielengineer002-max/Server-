@@ -16,7 +16,11 @@ export const getVendorDetails = async (vendorId) => {
   }
 };
 // post api to make filter product list by types on vendor details 
-export const getFilteredProducts = async (categoryIds, vendorId) => {
+export const getFilteredProducts = async (categoryIds, vendorId,currentPage, productsPerPage) => {
+  console.log(currentPage,"one");
+  console.log(productsPerPage,"two");
+  
+  
   try {
     const response = await axios.post(`${baseURL}${filterEndpoint}`, {
       productName: "",  
@@ -26,8 +30,8 @@ export const getFilteredProducts = async (categoryIds, vendorId) => {
       city: "", 
       isOrganic: true,  
       isNew: true,  
-      pageNumber: 0,  
-      pageSize: 10  
+      pageNumber: currentPage,  
+      pageSize: productsPerPage 
     });
     return response.data.data;
   } catch (error) {
