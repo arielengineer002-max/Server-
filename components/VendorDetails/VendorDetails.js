@@ -65,12 +65,12 @@ const VendorDetailsComponent = () => {
     }
     setSelectedCategoryIds(updatedCategoryIds);
     setCurrentPage(1); // Reset to first page when filtering
-    await fetchFilteredProducts(updatedCategoryIds);
+    await fetchFilteredProducts(updatedCategoryIds, 1);
   };
 
-  const fetchFilteredProducts = async (categoryIds) => {
+  const fetchFilteredProducts = async (categoryIds, page = currentPage) => {
     try {
-      const data = await getFilteredProducts(categoryIds, id, currentPage, productsPerPage);
+      const data = await getFilteredProducts(categoryIds, id, page, productsPerPage);
       setFilteredProducts(data);
       setTotalProducts(data?.[0]?.totalCount || 0);
     } catch (error) {
@@ -78,11 +78,13 @@ const VendorDetailsComponent = () => {
       toast.error("Failed to filter products");
     }
   };
+  
 
+  
   const handlePageChange = async (pageNumber) => {
     if (pageNumber >= 1 && pageNumber <= totalPages) {
       setCurrentPage(pageNumber);
-      await fetchFilteredProducts(selectedCategoryIds);
+      await fetchFilteredProducts(selectedCategoryIds, pageNumber);
       document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
     }
   };
@@ -107,6 +109,8 @@ const VendorDetailsComponent = () => {
   const indexOfLastProduct = currentPage * productsPerPage;
   const indexOfFirstProduct = indexOfLastProduct - productsPerPage;
   const currentProducts = filteredProducts?.slice(0, productsPerPage) || [];
+
+  
 
   const handleChatOpen = () => {
     openChat();
